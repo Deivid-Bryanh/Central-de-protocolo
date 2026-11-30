@@ -1,71 +1,327 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Todos os Protocolos</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <!-- ==========================================
+         CONFIGURAÇÕES DA PÁGINA
+    =========================================== -->
+
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Todos os Protocolos | Central</title>
+
+    <link
+        rel="stylesheet"
+        href="../assets/css/style.css"
+    >
+
 </head>
 
 <body data-page="all">
 
+    <!-- ==========================================
+         CABEÇALHO
+    =========================================== -->
+
     <header>
-        <strong>Central de Protocolos</strong>
-        <span id="identity"></span>
-        <button id="theme">Alternar tema</button>
-        <button id="logout">Sair</button>
+
+        <!-- Identidade visual do sistema -->
+
+        <div class="brand">
+
+            <span class="logo">CP</span>
+
+            <div>
+
+                Central de Protocolos
+
+                <small>AMBIENTE OPERACIONAL</small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Informações e configurações da conta -->
+
+        <div class="account">
+
+            <span id="identity"></span>
+
+            <button id="theme" class="secondary">
+                Alternar tema
+            </button>
+
+            <button id="logout" class="secondary">
+                Sair
+            </button>
+
+        </div>
+
     </header>
+
+
+    <!-- ==========================================
+         CONTEÚDO PRINCIPAL
+    =========================================== -->
 
     <main id="main" hidden>
 
+
+        <!-- ==========================================
+             MENU LATERAL
+        =========================================== -->
+
         <nav>
+
+            <small>ESPAÇO DE TRABALHO</small>
 
             <button onclick="location.href='protocolos.html'">
                 Meus Protocolos
             </button>
 
-            <button id="active">Todos os Protocolos</button>
+            <button id="active" class="selected">
+                Todos os Protocolos
+            </button>
 
-            <button id="trash" hidden>Lixeira</button>
-            <button id="users" hidden>Colaboradores</button>
-            <button id="audit" hidden>Auditoria</button>
+
+            <!-- Funções exclusivas do administrador -->
+
+            <button id="trash" hidden>
+                Lixeira
+            </button>
+
+            <button id="users" hidden>
+                Colaboradores
+            </button>
+
+            <button id="audit" hidden>
+                Auditoria
+            </button>
 
         </nav>
 
-        <h1>Todos os Protocolos</h1>
 
-        <p>Consulte o andamento dos protocolos de todos os colaboradores.</p>
+        <!-- ==========================================
+             ÁREA DE TRABALHO
+        =========================================== -->
 
-        <section class="panel" id="controls">
+        <div class="workspace">
 
-            <div hidden>
-                <textarea id="numbers"></textarea>
-                <button id="add">Cadastrar</button>
+            <div class="eyebrow">
+                GESTÃO OPERACIONAL
             </div>
 
-            <h2>Consultar protocolos</h2>
 
-            <input
-                id="search"
-                placeholder="Digite o número do protocolo">
+            <!-- Título e descrição da página -->
 
-            <select id="filter">
-                <option value="">Todos os status</option>
-            </select>
+            <div class="heading">
 
-            <button id="refresh">Pesquisar</button>
+                <div>
 
-        </section>
+                    <h1 id="page-title">
+                        Todos os Protocolos
+                    </h1>
 
-        <p id="msg" role="status"></p>
+                    <p id="page-description">
+                        Consulte os atendimentos de toda a equipe.
+                    </p>
 
-        <section id="results"></section>
+                </div>
+
+                <button id="open-modal" hidden>
+                    ＋ Novo protocolo
+                </button>
+
+            </div>
+
+
+            <!-- ==========================================
+                 PESQUISA E FILTROS
+            =========================================== -->
+
+            <section id="controls" class="panel toolbar">
+
+                <!-- Pesquisa pelo número do protocolo -->
+
+                <input
+                    id="search"
+                    placeholder="Pesquisar número do protocolo"
+                    aria-label="Pesquisar protocolo"
+                >
+
+
+                <!-- Filtro por status -->
+
+                <select
+                    id="filter"
+                    aria-label="Filtrar status"
+                >
+
+                    <option value="">
+                        Todos os status
+                    </option>
+
+                </select>
+
+
+                <!-- Atualização da listagem -->
+
+                <button id="refresh" class="secondary">
+                    Atualizar
+                </button>
+
+            </section>
+
+
+            <!-- Mensagens do sistema -->
+
+            <p id="msg" role="status"></p>
+
+
+            <!-- ==========================================
+                 LISTAGEM DE PROTOCOLOS
+            =========================================== -->
+
+            <section id="results"></section>
+
+        </div>
 
     </main>
 
-    <script type="module"
-        src="../assets/js/protocolos.js">
-    </script>
+
+    <!-- ==========================================
+         MODAL DE CADASTRO DE PROTOCOLOS
+    =========================================== -->
+
+    <dialog id="create-modal">
+
+        <form id="create-form">
+
+
+            <!-- Cabeçalho do modal -->
+
+            <div class="heading">
+
+                <div>
+
+                    <div class="eyebrow">
+                        CADASTRO
+                    </div>
+
+                    <h2>Novo protocolo</h2>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="close-modal"
+                    class="secondary"
+                    aria-label="Fechar"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <!-- ==========================================
+                 NÚMERO DO PROTOCOLO
+            =========================================== -->
+
+            <label for="numbers">
+                Número do protocolo
+            </label>
+
+            <textarea
+                id="numbers"
+                required
+                placeholder="Ex.: 123456789"
+                rows="3"
+            ></textarea>
+
+            <small>
+                Para cadastrar vários, separe por espaço,
+                vírgula ou nova linha.
+            </small>
+
+
+            <!-- ==========================================
+                 STATUS INICIAL
+            =========================================== -->
+
+            <label for="initial-status">
+                Status inicial
+            </label>
+
+            <select id="initial-status"></select>
+
+
+            <!-- ==========================================
+                 COMENTÁRIO INICIAL
+            =========================================== -->
+
+            <label for="initial-comment">
+                Comentário inicial (opcional)
+            </label>
+
+            <textarea
+                id="initial-comment"
+                rows="4"
+                placeholder="Adicione uma observação, sem dados pessoais."
+            ></textarea>
+
+            <small>
+                O mesmo status e comentário serão aplicados
+                a todos os novos protocolos deste lote.
+            </small>
+
+
+            <!-- Mensagens de erro ou confirmação -->
+
+            <p id="modal-msg" role="status"></p>
+
+
+            <!-- ==========================================
+                 BOTÕES DO MODAL
+            =========================================== -->
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    id="cancel-modal"
+                    class="secondary"
+                >
+                    Cancelar
+                </button>
+
+                <button id="add" type="submit">
+                    Cadastrar protocolo(s)
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- ==========================================
+         CARREGAMENTO DO JAVASCRIPT
+    =========================================== -->
+
+    <script
+        type="module"
+        src="../assets/js/protocolos.js"
+    ></script>
 
 </body>
+
 </html>
