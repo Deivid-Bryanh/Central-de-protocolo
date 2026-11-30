@@ -1,0 +1,96 @@
+/* Layout das ferramentas */
+.calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.calc-panel {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.calc-panel label {
+    font-weight: 650;
+}
+
+.calc-panel input {
+    width: 100%;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Botões e seletores */
+.calc-tabs, .calc-presets {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.calc-tabs button {
+    flex: 1;
+}
+
+.calc-tabs button[aria-pressed="false"], .calc-presets button,
+.calc-keys button:not(.calc-equals) {
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* Resultados financeiros */
+.calc-summary {
+    background: var(--hover);
+    padding: 20px;
+    border-radius: 12px;
+    display: grid;
+    gap: 12px;
+}
+
+.calc-summary div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.calc-summary hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+
+#total, .calc-answer {
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 750;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+#finance-error {
+    margin: 0;
+}
+
+/* Teclado convencional */
+.calc-answer {
+    text-align: right;
+    background: var(--hover);
+    padding: 18px;
+    border-radius: 10px;
+}
+
+.calc-keys {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.calc-keys button {
+    min-height: 48px;
+    font-size: 18px;
+}
+
+.calc-equals {
+    grid-column: span 2;
+}
