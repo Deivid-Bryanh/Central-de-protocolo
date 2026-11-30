@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todos os Protocolos</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body data-page="all">
+
+    <header>
+        <strong>Central de Protocolos</strong>
+        <span id="identity"></span>
+        <button id="theme">Alternar tema</button>
+        <button id="logout">Sair</button>
+    </header>
+
+    <main id="main" hidden>
+
+        <nav>
+
+            <button onclick="location.href='protocolos.html'">
+                Meus Protocolos
+            </button>
+
+            <button id="active">Todos os Protocolos</button>
+
+            <button id="trash" hidden>Lixeira</button>
+            <button id="users" hidden>Colaboradores</button>
+            <button id="audit" hidden>Auditoria</button>
+
+        </nav>
+
+        <h1>Todos os Protocolos</h1>
+
+        <p>Consulte o andamento dos protocolos de todos os colaboradores.</p>
+
+        <section class="panel" id="controls">
+
+            <div hidden>
+                <textarea id="numbers"></textarea>
+                <button id="add">Cadastrar</button>
+            </div>
+
+            <h2>Consultar protocolos</h2>
+
+            <input
+                id="search"
+                placeholder="Digite o número do protocolo">
+
+            <select id="filter">
+                <option value="">Todos os status</option>
+            </select>
+
+            <button id="refresh">Pesquisar</button>
+
+        </section>
+
+        <p id="msg" role="status"></p>
+
+        <section id="results"></section>
+
+    </main>
+
+    <script type="module"
+        src="../assets/js/protocolos.js">
+    </script>
+
+</body>
+</html>
