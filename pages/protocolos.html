@@ -1,1 +1,73 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protocolos</title><link rel="stylesheet" href="../assets/css/style.css"><header><strong>Central de Protocolos</strong><span id="identity"></span><button id="theme">Tema</button><button id="logout">Sair</button></header><main id="main" hidden><nav><button id="active">Protocolos</button><button id="trash" hidden>Lixeira</button><button id="users" hidden>Colaboradores</button><button id="audit" hidden>Auditoria</button></nav><section class="panel" id="controls"><h2>Novo protocolo</h2><textarea id="numbers" placeholder="Um número por linha"></textarea><button id="add">Cadastrar</button><hr><input id="search" placeholder="Buscar número"><select id="filter"><option value="">Todos os status</option></select><button id="refresh">Atualizar</button></section><p id="msg" role="status"></p><section id="results"></section></main><script type="module" src="../assets/js/protocolos.js"></script></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Protocolos</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body data-page="mine">
+
+    <header>
+        <strong>Central de Protocolos</strong>
+        <span id="identity"></span>
+        <button id="theme">Alternar tema</button>
+        <button id="logout">Sair</button>
+    </header>
+
+    <main id="main" hidden>
+
+        <nav>
+            <button id="active">Meus Protocolos</button>
+
+            <button onclick="location.href='todos-protocolos.html'">
+                Todos os Protocolos
+            </button>
+
+            <button id="trash" hidden>Lixeira</button>
+            <button id="users" hidden>Colaboradores</button>
+            <button id="audit" hidden>Auditoria</button>
+        </nav>
+
+        <h1>Meus Protocolos</h1>
+
+        <p>Gerencie os protocolos sob sua responsabilidade.</p>
+
+        <section class="panel" id="controls">
+
+            <h2>Cadastrar protocolos</h2>
+
+            <textarea
+                id="numbers"
+                placeholder="Digite um ou vários números de protocolo">
+            </textarea>
+
+            <button id="add">Cadastrar</button>
+
+            <hr>
+
+            <input
+                id="search"
+                placeholder="Pesquisar protocolo">
+
+            <select id="filter">
+                <option value="">Todos os status</option>
+            </select>
+
+            <button id="refresh">Atualizar</button>
+
+        </section>
+
+        <p id="msg" role="status"></p>
+
+        <section id="results"></section>
+
+    </main>
+
+    <script type="module"
+        src="../assets/js/protocolos.js">
+    </script>
+
+</body>
+</html>
