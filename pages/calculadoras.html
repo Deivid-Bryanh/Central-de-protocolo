@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calculadoras | Central</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/calculadoras.css">
+</head>
+<body>
+    <!-- Cabeçalho e navegação -->
+    <header>
+        <div class="brand">
+            <span class="logo">CP</span>
+            <div>Central de Protocolos<small>AMBIENTE OPERACIONAL</small></div>
+        </div>
+        <div class="account">
+            <span id="identity"></span>
+            <button id="theme" class="secondary">Alternar tema</button>
+            <button id="logout" class="secondary">Sair</button>
+        </div>
+    </header>
+    <main id="main" hidden>
+        <nav>
+            <small>ESPAÇO DE TRABALHO</small>
+            <button onclick="location.href='protocolos.html'">Meus Protocolos</button>
+            <button onclick="location.href='todos-protocolos.html'">Todos os Protocolos</button>
+            <button class="selected" aria-current="page">Calculadoras</button>
+        </nav>
+        <div class="workspace">
+            <div class="eyebrow">FERRAMENTAS OPERACIONAIS</div>
+            <h1>Calculadoras</h1>
+            <p>Realize cálculos financeiros e operações do dia a dia.</p>
+            <div class="calc-grid">
+                <!-- Calculadora financeira -->
+                <section class="panel calc-panel">
+                    <h2>Calculadora financeira</h2>
+                    <div class="calc-tabs">
+                        <button id="discount" aria-pressed="true">Desconto</button>
+                        <button id="increase" aria-pressed="false">Acréscimo</button>
+                    </div>
+                    <label for="amount">Valor original (R$)</label>
+                    <input id="amount" inputmode="decimal" placeholder="0,00">
+                    <label for="rate">Percentual (%)</label>
+                    <input id="rate" inputmode="decimal" value="20">
+                    <div class="calc-presets" id="presets">
+                        <button data-rate="5">5%</button>
+                        <button data-rate="10">10%</button>
+                        <button data-rate="15">15%</button>
+                        <button data-rate="20">20%</button>
+                        <button data-rate="25">25%</button>
+                        <button data-rate="30">30%</button>
+                    </div>
+                    <p id="finance-error" role="status"></p>
+                    <div class="calc-summary" aria-live="polite">
+                        <div><span>Valor original</span><strong id="base">R$ 0,00</strong></div>
+                        <div><span id="difference-label">Valor descontado</span><strong id="difference">R$ 0,00</strong></div>
+                        <hr>
+                        <small>VALOR A SER COBRADO</small>
+                        <output id="total">R$ 0,00</output>
+                    </div>
+                    <div class="calc-tabs">
+                        <button id="clear-finance" class="secondary">Limpar</button>
+                        <button id="copy-total">Copiar valor final</button>
+                    </div>
+                </section>
+                <!-- Calculadora convencional -->
+                <section class="panel calc-panel">
+                    <h2>Calculadora convencional</h2>
+                    <label for="expression">Expressão matemática</label>
+                    <input id="expression" autocomplete="off" placeholder="0" aria-label="Expressão matemática">
+                    <output id="answer" class="calc-answer" aria-live="polite">0</output>
+                    <div class="calc-keys" id="keys">
+                        <button data-key="AC">AC</button><button data-key="DEL">⌫</button><button data-key="(">(</button><button data-key=")">)</button>
+                        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button data-key="/">÷</button>
+                        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button data-key="*">×</button>
+                        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key="-">−</button>
+                        <button data-key="0">0</button><button data-key=",">,</button><button data-key="%">%</button><button data-key="+">+</button>
+                        <button data-key="sqrt(">√</button><button data-key="^">xʸ</button><button data-key="=" class="calc-equals">=</button>
+                    </div>
+                    <small>Use parênteses para agrupar operações. % divide por 100; por exemplo, 200 × 10% = 20.</small>
+                    <button id="copy-answer" class="secondary">Copiar resultado</button>
+                </section>
+            </div>
+        </div>
+    </main>
+    <script type="module" src="../assets/js/calculadoras.js"></script>
+</body>
+</html>
