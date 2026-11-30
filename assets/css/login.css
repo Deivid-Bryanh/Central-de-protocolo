@@ -1,0 +1,194 @@
+/* PÁGINA DE ENTRADA — estilos isolados */
+.landing {
+    min-height: 100vh;
+}
+
+.landing main.landing-main {
+    display: block;
+    max-width: 1320px;
+    min-height: auto;
+    margin: 0 auto;
+    padding: 56px 36px;
+}
+
+/* APRESENTAÇÃO E LOGIN */
+.landing .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 64px;
+}
+
+.landing .intro h1 {
+    font-size: clamp(34px, 4.5vw, 62px);
+    line-height: 1.08;
+    letter-spacing: -2px;
+    margin: 22px 0;
+}
+
+.landing .intro p {
+    font-size: 17px;
+    max-width: 550px;
+}
+
+.landing .status-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 28px 0 18px;
+}
+
+.landing .status-list span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.landing .status-list span::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--status);
+}
+
+.landing .access {
+    padding: 32px;
+    box-shadow: 0 16px 45px #0000000d;
+}
+
+.landing .access h2 {
+    font-size: 30px;
+    margin-top: 12px;
+}
+
+.landing .access label {
+    display: block;
+    font-weight: 650;
+    margin: 18px 0 8px;
+}
+
+.landing .access input,
+.landing .enter,
+.landing #newpass {
+    width: 100%;
+}
+
+.landing .enter,
+.landing #newpass {
+    margin-top: 20px;
+    min-height: 46px;
+}
+
+.landing .access-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.landing .access-links button {
+    flex: 1;
+    font-size: 12px;
+}
+
+.landing #msg {
+    overflow-wrap: anywhere;
+}
+
+.landing .access-note {
+    display: block;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+}
+
+/* CARTÕES EXPLICATIVOS */
+.landing .features {
+    border-top: 1px solid var(--line);
+    margin-top: 56px;
+    padding-top: 36px;
+}
+
+.landing .features h2 {
+    font-size: 28px;
+    letter-spacing: -.5px;
+}
+
+.landing .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.landing .feature-grid article {
+    position: relative;
+    padding: 24px;
+    transition: transform .18s ease, border-color .18s ease;
+}
+
+.landing .feature-grid article:hover {
+    transform: translateY(-3px);
+    border-color: var(--muted);
+}
+
+.landing .feature-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    background: var(--hover);
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.landing .feature-grid h3 {
+    font-size: 16px;
+    margin: 18px 0 8px;
+}
+
+.landing .admin-label {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 1px;
+    margin-top: 10px;
+}
+
+.landing-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 24px 36px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 1000px) {
+    .landing .hero { gap: 30px; }
+    .landing .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+    .landing main.landing-main { padding: 28px 18px; }
+    .landing .hero { grid-template-columns: 1fr; }
+    .landing .access { padding: 22px; }
+    .landing .intro h1 { letter-spacing: -1px; }
+    .landing .features { margin-top: 36px; }
+}
+
+@media (max-width: 420px) {
+    .landing .feature-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing .feature-grid article { transition: none; }
+}
