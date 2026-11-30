@@ -21,6 +21,7 @@ const statuses = {
 let user;
 let admin = false;
 let mode = 'active';
+const currentPage = document.body.dataset.page || 'mine';
 
 // ==========================================
 // FUNÇÕES AUXILIARES
@@ -253,6 +254,15 @@ async function load() {
                 'protocol_number',
                 '%' + search + '%'
             );
+        }
+
+ // Exibir somente os protocolos do usuário conectado
+// quando estiver na página Meus Protocolos.
+
+        if (currentPage === 'mine' && mode === 'active') {
+
+            query = query.eq('owner_id', user.id);
+
         }
 
         const protocols = check(
