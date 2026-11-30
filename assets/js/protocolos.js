@@ -11,11 +11,19 @@ const msg = texto => {
 };
 
 const statuses = {
-    em_avaliacao: 'Em avaliação',
-    correcao: 'Correção necessária',
-    reenviado: 'Reenviado para avaliação',
-    validado: 'Validado',
-    encaminhado: 'Encaminhado'
+    validar: 'Validar',
+    em_validacao: 'Em validação',
+    correcao_pendente: 'Correção pendente',
+    corrigido_em_validacao: 'Corrigido e em validação',
+    concluido: 'Concluído'
+};
+
+const statusColors = {
+    validar: '#64748b',
+    em_validacao: '#2563eb',
+    correcao_pendente: '#dc2626',
+    corrigido_em_validacao: '#d97706',
+    concluido: '#16a34a'
 };
 
 let user;
@@ -293,6 +301,8 @@ async function load() {
 function renderProtocol(protocol, root) {
 
     const card = el('article', '', root);
+    const color = statusColors[protocol.status] || '#64748b';
+    card.style.borderLeft = '5px solid ' + color;
 
     el(
         'h2',
@@ -300,11 +310,17 @@ function renderProtocol(protocol, root) {
         card
     );
 
-    el(
-        'p',
-        statuses[protocol.status],
-        card
-    );
+    const statusLabel = el('p', statuses[protocol.status] || protocol.status, card);
+    statusLabel.style.backgroundColor = color;
+    statusLabel.style.color = '#ffffff';
+    if (['validar', 'corrigido_em_validacao', 'concluido'].includes(protocol.status)) {
+        statusLabel.style.color = '#111827';
+        statusLabel.style.backgroundColor = ({validar:'#cbd5e1', corrigido_em_validacao:'#fbbf24', concluido:'#86efac'})[protocol.status];
+    }
+    statusLabel.style.fontWeight = '700';
+    statusLabel.style.display = 'inline-block';
+    statusLabel.style.padding = '6px 12px';
+    statusLabel.style.borderRadius = '8px';
 
     el(
         'small',
@@ -364,6 +380,11 @@ function renderProtocol(protocol, root) {
         }
 
         select.value = protocol.status;
+        function paintSelect() {
+            select.style.border = '2px solid ' + (statusColors[select.value] || '#64748b');
+        }
+        select.addEventListener('change', paintSelect);
+        paintSelect();
 
         btn(card, 'Salvar status', async () => {
 
@@ -433,6 +454,8 @@ function renderProtocol(protocol, root) {
 // ==========================================
 
 $('add').onclick = async () => {
+
+    if (currentPage !== 'mine' || mode !== 'active' || !user) return;
 
     try {
 
