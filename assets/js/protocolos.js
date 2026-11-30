@@ -200,6 +200,10 @@ async function load() {
         root.replaceChildren();
 
         $('controls').hidden = mode !== 'active';
+        $('open-modal').hidden = mode !== 'active' || currentPage !== 'mine';
+        $('page-title').textContent = ({trash:'Lixeira',users:'Colaboradores',audit:'Auditoria'})[mode] || (currentPage === 'mine' ? 'Meus Protocolos' : 'Todos os Protocolos');
+        $('page-description').hidden = mode !== 'active';
+        document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected', b.id === mode));
 
         msg('');
 
@@ -453,65 +457,39 @@ function renderProtocol(protocol, root) {
 // CADASTRO INDIVIDUAL E EM LOTE
 // ==========================================
 
-$('add').onclick = async () => {
-
+const modal = $('create-modal');
+for (const [key, label] of Object.entries(statuses)) {
+    const option = el('option', label, $('initial-status'));
+    option.value = key;
+}
+$('open-modal').onclick = () => {
     if (currentPage !== 'mine' || mode !== 'active' || !user) return;
-
-    try {
-
-        const numbers = [
-            ...new Set(
-                $('numbers').value
-                    .split(/[\s,;]+/)
-                    .filter(Boolean)
-            )
-        ];
-
-        if (!numbers.length) {
-
-            msg('Informe pelo menos um protocolo.');
-
-            return;
-        }
-
-        if (numbers.some(number => !/^\d+$/.test(number))) {
-
-            msg('Informe somente números de protocolo.');
-
-            return;
-        }
-
-        const records = numbers.map(number => ({
-            protocol_number: number,
-            owner_id: user.id
-        }));
-
-        const result = await db
-            .from('protocols')
-            .upsert(records, {
-                onConflict: 'protocol_number',
-                ignoreDuplicates: true
-            })
-            .select('id');
-
-        const inserted = check(result);
-
-        $('numbers').value = '';
-
-        await load();
-
-        msg(
-            inserted.length +
-            ' protocolo(s) cadastrado(s). ' +
-            (numbers.length - inserted.length) +
-            ' duplicado(s) ignorado(s).'
-        );
-
-    } catch (error) {
-
-        msg(error.message);
-    }
+    $('create-form').reset();
+    $('modal-msg').textContent = '';
+    modal.showModal();
 };
+for (const id of ['close-modal','cancel-modal']) $(id).onclick = () => modal.close();
+$('create-form').onsubmit = async event => {
+    event.preventDefault();
+    if (currentPage !== 'mine' || mode !== 'active' || !user) return;
+    const numbers = [...new Set($('numbers').value.split(/[\s,;]+/).filter(Boolean))];
+    if (!numbers.length || numbers.some(n => !/^\d+$/.test(n))) {
+        $('modal-msg').textContent = 'Informe números de protocolo válidos.'; return;
+    }
+    $('add').disabled = true;
+    $('close-modal').disabled = $('cancel-modal').disabled = true;
+    try {
+        const result = check(await db.rpc('create_protocol_batch', {
+            p_numbers: numbers, p_status: $('initial-status').value,
+            p_comment: $('initial-comment').value.trim()
+        }));
+        modal.close();
+        await load();
+        msg(result + ' protocolo(s) cadastrado(s). ' + (numbers.length-result) + ' duplicado(s) ignorado(s).');
+    } catch(error) { $('modal-msg').textContent = error.message; }
+    finally { $('add').disabled = $('close-modal').disabled = $('cancel-modal').disabled = false; }
+};
+modal.addEventListener('cancel', e => { if ($('add').disabled) e.preventDefault(); });
 
 // ==========================================
 // COMENTÁRIOS
