@@ -1,1 +1,487 @@
-*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#eef2f7;color:#17253b}body.dark{background:#111827;color:#e5e7eb}header{background:#142b49;color:white;padding:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}main{max-width:1100px;margin:30px auto;padding:16px}.panel,article{background:white;border:1px solid #aab5c633;border-radius:12px;padding:20px;margin-bottom:14px}.dark .panel,.dark article{background:#202b3c}input,textarea,select,button{font:inherit;padding:10px;border:1px solid #aab5c6;border-radius:7px;margin:4px;max-width:100%}button{background:#245ba0;color:white;cursor:pointer}button:disabled{opacity:.5}label{display:block}nav{display:flex;flex-wrap:wrap}.login{max-width:460px;margin:8vh auto}.login input{width:95%}#msg{white-space:pre-wrap;color:inherit}small{opacity:.8} [hidden]{display:none!important}
+/* ==========================================
+   CONFIGURAÇÕES GERAIS
+========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:root {
+    font-family: Inter, system-ui, sans-serif;
+}
+
+
+/* ==========================================
+   TEMA CLARO
+========================================== */
+
+body {
+    --bg: #f4f5f7;
+    --surface: #fff;
+    --text: #202124;
+    --muted: #62666e;
+    --line: #dfe1e5;
+    --accent: #24262a;
+    --on: #fff;
+    --hover: #eceef1;
+
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   TEMA ESCURO
+========================================== */
+
+body.dark {
+    color-scheme: dark;
+
+    --bg: #101010;
+    --surface: #191919;
+    --text: #f1f1f1;
+    --muted: #aaa;
+    --line: #363636;
+    --accent: #ededed;
+    --on: #171717;
+    --hover: #292929;
+}
+
+
+/* ==========================================
+   CABEÇALHO
+========================================== */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+    padding: 16px 26px;
+
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+
+.brand,
+.account,
+.heading,
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand {
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.brand small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+}
+
+.logo {
+    display: grid;
+    place-items: center;
+
+    background: var(--accent);
+    color: var(--on);
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 12px;
+    font-weight: 800;
+}
+
+.account {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+#identity {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* ==========================================
+   ESTRUTURA PRINCIPAL
+========================================== */
+
+main:not(.login) {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    min-height: calc(100vh - 75px);
+}
+
+
+/* ==========================================
+   MENU LATERAL
+========================================== */
+
+nav {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+
+    padding: 28px 15px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+nav small {
+    padding: 10px;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+nav button {
+    text-align: left;
+    background: transparent;
+    color: var(--muted);
+    border-color: transparent;
+}
+
+nav button.selected,
+nav button:hover {
+    background: var(--hover);
+    color: var(--text);
+}
+
+
+/* ==========================================
+   ÁREA DE TRABALHO
+========================================== */
+
+.workspace {
+    padding: 36px;
+    max-width: 1500px;
+    width: 100%;
+    margin: auto;
+    align-self: start;
+}
+
+.eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+.heading {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+
+/* ==========================================
+   TIPOGRAFIA
+========================================== */
+
+h1 {
+    font-size: 32px;
+    letter-spacing: -1px;
+    margin: 8px 0;
+}
+
+h2 {
+    margin: 8px 0;
+    font-size: 21px;
+}
+
+p,
+small {
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+
+/* ==========================================
+   BOTÕES E CAMPOS DE FORMULÁRIO
+========================================== */
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+
+    border: 1px solid var(--line);
+    border-radius: 9px;
+
+    padding: 11px 13px;
+
+    color: var(--text);
+    background: var(--surface);
+
+    max-width: 100%;
+}
+
+button {
+    background: var(--accent);
+    color: var(--on);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+button.secondary,
+article button {
+    background: var(--surface);
+    color: var(--text);
+}
+
+button:hover {
+    filter: brightness(.94);
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid #888;
+    outline-offset: 2px;
+}
+
+
+/* ==========================================
+   PAINÉIS E CARTÕES
+========================================== */
+
+.panel,
+article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+
+/* ==========================================
+   BARRA DE PESQUISA E FILTROS
+========================================== */
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 180px;
+}
+
+
+/* ==========================================
+   LISTAGEM DE PROTOCOLOS
+========================================== */
+
+#results {
+    display: grid;
+
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 330px), 1fr)
+    );
+
+    gap: 16px;
+}
+
+#results > p {
+    grid-column: 1 / -1;
+}
+
+
+/* ==========================================
+   CARTÕES DOS PROTOCOLOS
+========================================== */
+
+article {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+article h2 {
+    font-size: 24px;
+}
+
+article p {
+    margin: 8px 0;
+}
+
+article button,
+article select {
+    margin: 5px 5px 5px 0;
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   ÁREA DE COMENTÁRIOS
+========================================== */
+
+article section {
+    border-top: 1px solid var(--line);
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+article textarea {
+    width: 100%;
+}
+
+
+/* ==========================================
+   MODAL DE CADASTRO DE PROTOCOLOS
+========================================== */
+
+dialog {
+    color: var(--text);
+    background: var(--surface);
+
+    border: 1px solid var(--line);
+    border-radius: 18px;
+
+    padding: 28px;
+
+    width: min(520px, calc(100% - 24px));
+    max-height: 90vh;
+
+    overflow: auto;
+
+    box-shadow: 0 20px 80px #0005;
+}
+
+dialog::backdrop {
+    background: #0009;
+    backdrop-filter: blur(3px);
+}
+
+dialog label {
+    display: block;
+    font-weight: 650;
+    margin: 18px 0 7px;
+}
+
+dialog textarea,
+dialog select {
+    width: 100%;
+}
+
+dialog small {
+    display: block;
+    margin-top: 6px;
+}
+
+.actions {
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+
+/* ==========================================
+   MENSAGENS DO SISTEMA
+========================================== */
+
+#modal-msg,
+#msg {
+    white-space: pre-wrap;
+}
+
+
+/* ==========================================
+   PÁGINA DE LOGIN
+========================================== */
+
+.login {
+    max-width: 460px;
+    margin: 10vh auto;
+    padding: 16px;
+}
+
+.login label {
+    display: block;
+    margin: 12px 0;
+}
+
+.login input {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+}
+
+.login button {
+    margin: 4px;
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE — CELULARES E TABLETS
+========================================== */
+
+@media (max-width: 760px) {
+
+    header {
+        position: static;
+        padding: 14px;
+        flex-wrap: wrap;
+    }
+
+    main:not(.login) {
+        display: block;
+    }
+
+    nav {
+        flex-direction: row;
+        overflow: auto;
+
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+
+        padding: 10px;
+    }
+
+    nav small {
+        display: none;
+    }
+
+    nav button {
+        white-space: nowrap;
+    }
+
+    .workspace {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .account {
+        justify-content: flex-start;
+    }
+
+}
