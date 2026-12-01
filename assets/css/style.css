@@ -1,4 +1,3 @@
-
 /* ==========================================
    CONFIGURAÇÕES GERAIS
 ========================================== */
@@ -711,4 +710,105 @@ dialog small {
         padding: 16px;
     }
 
+}
+
+
+/* ==========================================
+   NAVEGAÇÃO SPA — CARREGAMENTO E PAGINAÇÃO
+========================================== */
+
+#workspace,
+#protocol-view,
+#calculator-view,
+#calculator-content {
+    min-width: 0;
+}
+
+#sidebar button.selected {
+    font-weight: 750;
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+#loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.loading-spinner {
+    display: inline-block;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: loading-spin .75s linear infinite;
+}
+
+@keyframes loading-spin {
+    to { transform: rotate(360deg); }
+}
+
+#pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 24px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+}
+
+#page-info {
+    color: var(--muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+#pagination button:disabled {
+    cursor: not-allowed;
+}
+
+#msg:empty,
+#modal-msg:empty {
+    display: none;
+}
+
+#controls {
+    margin-bottom: 16px;
+}
+
+#results {
+    align-items: start;
+}
+
+@media (max-width: 420px) {
+    #pagination {
+        gap: 8px;
+    }
+    #pagination button {
+        flex: 1;
+        padding: 9px;
+        font-size: 12px;
+    }
+    #page-info {
+        flex: 0 0 100%;
+        order: -1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-spinner {
+        animation: none;
+    }
+    #sidebar button,
+    #results .protocol-card {
+        transition: none;
+    }
 }
