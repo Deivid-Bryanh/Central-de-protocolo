@@ -1,5 +1,5 @@
 import { db } from './supabase.js';
-
+import { initCalculators } from './calculadoras.js';
 // ==========================================
 // CONFIGURAÇÕES
 // ==========================================
