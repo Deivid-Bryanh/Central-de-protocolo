@@ -1,93 +1,575 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
+
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
     <title>Central de Protocolos | Acesso</title>
+
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/login.css">
+
 </head>
+
 <body class="landing">
-    <!-- CABEÇALHO -->
+
+    <!-- ==========================================
+         CABEÇALHO
+    =========================================== -->
+
     <header>
+
         <div class="brand">
+
             <span class="logo">CP</span>
-            <div>Central de Protocolos<small>AMBIENTE OPERACIONAL</small></div>
+
+            <div>
+
+                Central de Protocolos
+
+                <small>AMBIENTE OPERACIONAL</small>
+
+            </div>
+
         </div>
-        <button id="theme" class="secondary" type="button">Alternar tema</button>
+
+        <button
+            id="theme"
+            class="secondary"
+            type="button"
+        >
+            Alternar tema
+        </button>
+
     </header>
 
+
+    <!-- ==========================================
+         CONTEÚDO PRINCIPAL
+    =========================================== -->
+
     <main class="landing-main">
-        <!-- APRESENTAÇÃO E ACESSO -->
+
         <section class="hero">
+
+
+            <!-- APRESENTAÇÃO DO SISTEMA -->
+
             <div class="intro">
-                <span class="eyebrow">GESTÃO OPERACIONAL · ESPAÇO DE TRABALHO</span>
-                <h1>Todos os seus protocolos.<br>Em um só lugar.</h1>
-                <p>Organize atendimentos, acompanhe validações e correções e consulte o trabalho da equipe em uma única central.</p>
-                <div class="status-list" aria-label="Etapas dos protocolos">
-                    <span style="--status:#64748b">Validar</span>
-                    <span style="--status:#2563eb">Em validação</span>
-                    <span style="--status:#dc2626">Correção pendente</span>
-                    <span style="--status:#d97706">Corrigido e em validação</span>
-                    <span style="--status:#16a34a">Concluído</span>
+
+                <span class="eyebrow">
+                    GESTÃO OPERACIONAL · ESPAÇO DE TRABALHO
+                </span>
+
+                <h1>
+                    Todos os seus protocolos.<br>
+                    Em um só lugar.
+                </h1>
+
+                <p>
+                    Organize seus atendimentos, acompanhe
+                    validações e correções e consulte os
+                    protocolos da equipe em uma interface
+                    simples, rápida e organizada.
+                </p>
+
+                <p>
+                    Visualize as informações essenciais em
+                    cartões compactos e acesse todos os
+                    detalhes de um protocolo com apenas
+                    um clique.
+                </p>
+
+
+                <!-- ETAPAS DE VALIDAÇÃO -->
+
+                <div
+                    class="status-list"
+                    aria-label="Etapas dos protocolos"
+                >
+
+                    <span style="--status:#64748b">
+                        Validar
+                    </span>
+
+                    <span style="--status:#2563eb">
+                        Em validação
+                    </span>
+
+                    <span style="--status:#dc2626">
+                        Correção pendente
+                    </span>
+
+                    <span style="--status:#d97706">
+                        Corrigido e em validação
+                    </span>
+
+                    <span style="--status:#16a34a">
+                        Concluído
+                    </span>
+
                 </div>
-                <small>Organização interna da equipe. A validação oficial continua no processo da empresa.</small>
+
+                <small>
+                    Organização interna da equipe.
+                    A validação oficial continua no processo
+                    da empresa.
+                </small>
+
             </div>
-            <section class="panel access" aria-labelledby="access-title">
-                <span class="eyebrow">ACESSO À CENTRAL</span>
-                <h2 id="access-title">Bem-vindo</h2>
-                <p>Entre com sua conta para continuar.</p>
+
+
+            <!-- ==========================================
+                 FORMULÁRIO DE ACESSO
+            =========================================== -->
+
+            <section
+                class="panel access"
+                aria-labelledby="access-title"
+            >
+
+                <span class="eyebrow">
+                    ACESSO À CENTRAL
+                </span>
+
+                <h2 id="access-title">
+                    Bem-vindo
+                </h2>
+
+                <p>
+                    Entre com sua conta para continuar.
+                </p>
+
                 <form id="form">
-                    <label for="email">E-mail</label>
-                    <input id="email" type="email" autocomplete="email" placeholder="Seu e-mail" required>
-                    <label for="password">Senha</label>
-                    <input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Sua senha" required>
-                    <button class="enter" type="submit">Entrar no sistema</button>
+
+                    <label for="email">
+                        E-mail
+                    </label>
+
+                    <input
+                        id="email"
+                        type="email"
+                        autocomplete="email"
+                        placeholder="Seu e-mail"
+                        required
+                    >
+
+                    <label for="password">
+                        Senha
+                    </label>
+
+                    <input
+                        id="password"
+                        type="password"
+                        autocomplete="current-password"
+                        minlength="6"
+                        placeholder="Sua senha"
+                        required
+                    >
+
+                    <button
+                        class="enter"
+                        type="submit"
+                    >
+                        Entrar no sistema
+                    </button>
+
                     <div class="access-links">
-                        <button type="button" id="signup" class="secondary">Solicitar cadastro</button>
-                        <button type="button" id="reset" class="secondary">Recuperar senha</button>
+
+                        <button
+                            type="button"
+                            id="signup"
+                            class="secondary"
+                        >
+                            Solicitar cadastro
+                        </button>
+
+                        <button
+                            type="button"
+                            id="reset"
+                            class="secondary"
+                        >
+                            Recuperar senha
+                        </button>
+
                     </div>
+
                 </form>
-                <button id="newpass" type="button" hidden>Salvar nova senha</button>
-                <p id="msg" role="status" aria-live="polite"></p>
-                <small class="access-note">Acesso exclusivo a colaboradores autorizados. Novas contas precisam de aprovação.</small>
+
+                <button
+                    id="newpass"
+                    type="button"
+                    hidden
+                >
+                    Salvar nova senha
+                </button>
+
+                <p
+                    id="msg"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+                <small class="access-note">
+                    Acesso exclusivo a colaboradores autorizados.
+                    Novas contas precisam de aprovação.
+                </small>
+
             </section>
+
         </section>
 
-        <!-- FUNCIONALIDADES -->
-        <section class="features" aria-labelledby="features-title">
-            <span class="eyebrow">CONHEÇA A CENTRAL</span>
-            <h2 id="features-title">Ferramentas para o seu dia a dia</h2>
-            <p>Conheça os recursos disponíveis após entrar no sistema.</p>
+
+        <!-- ==========================================
+             FUNCIONALIDADES DA APLICAÇÃO
+        =========================================== -->
+
+        <section
+            class="features"
+            aria-labelledby="features-title"
+        >
+
+            <span class="eyebrow">
+                CONHEÇA A CENTRAL
+            </span>
+
+            <h2 id="features-title">
+                Ferramentas para o seu dia a dia
+            </h2>
+
+            <p>
+                Menos informações desnecessárias na tela.
+                Mais agilidade para organizar, consultar
+                e gerenciar seus atendimentos.
+            </p>
+
             <div class="feature-grid">
-                <article><span class="feature-icon">01</span><h3>Meus Protocolos</h3><p>Cadastre um ou vários números, escolha o status inicial e acompanhe seus próprios atendimentos.</p></article>
-                <article><span class="feature-icon">02</span><h3>Todos os Protocolos</h3><p>Consulte os registros da equipe, pesquise por número e filtre por status.</p></article>
-                <article><span class="feature-icon">03</span><h3>Controle de status</h3><p>Identifique as cinco etapas por cores e registre a última conferência de cada protocolo.</p></article>
-                <article><span class="feature-icon">04</span><h3>Comentários</h3><p>Registre observações, pendências e correções. Consulte os comentários conforme suas permissões.</p></article>
-                <article><span class="feature-icon">%</span><h3>Calculadora financeira</h3><p>Calcule descontos, valores finais e acréscimos de 20% ou outros percentuais em reais.</p></article>
-                <article><span class="feature-icon">±</span><h3>Calculadora convencional</h3><p>Realize operações matemáticas, porcentagens, potências e raízes sem sair da central.</p></article>
-                <article><span class="feature-icon">07</span><small class="admin-label">ADMINISTRAÇÃO</small><h3>Colaboradores</h3><p>Administradores podem liberar ou bloquear o acesso de colaboradores.</p></article>
-                <article><span class="feature-icon">08</span><small class="admin-label">ADMINISTRAÇÃO</small><h3>Auditoria e lixeira</h3><p>Consulte registros de alterações e restaure protocolos excluídos, conforme as permissões administrativas.</p></article>
-            </div>
-        </section>
-    </main>
-    <footer class="landing-footer"><span>Central de Protocolos · Ambiente operacional</span><span>Uso interno · Acesso autorizado</span></footer>
 
-    <!-- TEMA E AUTENTICAÇÃO EXISTENTE -->
+
+                <!-- ==========================================
+                     01 — MEUS PROTOCOLOS
+                =========================================== -->
+
+                <article>
+
+                    <span class="feature-icon">
+                        01
+                    </span>
+
+                    <h3>
+                        Meus Protocolos
+                    </h3>
+
+                    <p>
+                        Cadastre protocolos individualmente
+                        ou em lote e acompanhe seus atendimentos
+                        por meio de cartões compactos que
+                        apresentam o número do protocolo,
+                        artigo, cor do status e última atualização.
+                    </p>
+
+                </article>
+
+
+                <!-- ==========================================
+                     02 — TODOS OS PROTOCOLOS
+                =========================================== -->
+
+                <article>
+
+                    <span class="feature-icon">
+                        02
+                    </span>
+
+                    <h3>
+                        Todos os Protocolos
+                    </h3>
+
+                    <p>
+                        Consulte os registros de toda a equipe,
+                        pesquise pelo número do protocolo ou
+                        artigo e filtre por status. Clique em
+                        qualquer cartão para visualizar seus
+                        detalhes.
+                    </p>
+
+                </article>
+
+
+                <!-- ==========================================
+                     03 — CONTROLE DE ARTIGOS
+                =========================================== -->
+
+                <article>
+
+                    <span class="feature-icon">
+                        #
+                    </span>
+
+                    <h3>
+                        Controle de artigos
+                    </h3>
+
+                    <p>
+                        Identifique rapidamente o artigo
+                        utilizado em cada atendimento.
+                        Consulte e copie seu número pela
+                        janela de detalhes ou atualize
+                        a informação conforme suas permissões.
+                    </p>
+
+                </article>
+
+
+                <!-- ==========================================
+                     04 — GERENCIAMENTO DE PROTOCOLOS
+                =========================================== -->
+
+                <article>
+
+                    <span class="feature-icon">
+                        04
+                    </span>
+
+                    <h3>
+                        Gerenciamento de protocolos
+                    </h3>
+
+                    <p>
+                        Abra a janela de detalhes com apenas
+                        um clique. Visualize o status atual,
+                        altere o artigo, consulte comentários,
+                        salve modificações ou exclua o protocolo,
+                        conforme suas permissões.
+                    </p>
+
+                </article>
+
+
+                <!-- ==========================================
+                     05 — COMENTÁRIOS E HISTÓRICO
+                =========================================== -->
+
+                <article>
+
+                    <span class="feature-icon">
+                        05
+                    </span>
+
+                    <h3>
+                        Comentários e observações
+                    </h3>
+
+                    <p>
+                        Visualize todos os comentários ativos
+                        diretamente na janela do protocolo.
+                        Registre novas observações, acompanhe
+                        pendências e gerencie seus comentários
+                        sem sair da tela de detalhes.
+                    </p>
+
+                </article>
+
+
+                <!-- ==========================================
+                     06 — CALCULADORA FINANCEIRA
+                =========================================== -->
+
+                <article>
+
+                    <span class="feature-icon">
+                        %
+                    </span>
+
+                    <h3>
+                        Calculadora financeira
+                    </h3>
+
+                    <p>
+                        Calcule descontos, valores descontados,
+                        valores finais a serem cobrados e
+                        acréscimos de 20% ou outros percentuais,
+                        com resultados formatados em reais.
+                    </p>
+
+                </article>
+
+
+                <!-- ==========================================
+                     07 — CALCULADORA CONVENCIONAL
+                =========================================== -->
+
+                <article>
+
+                    <span class="feature-icon">
+                        ±
+                    </span>
+
+                    <h3>
+                        Calculadora convencional
+                    </h3>
+
+                    <p>
+                        Realize operações de soma, subtração,
+                        multiplicação, divisão, porcentagem,
+                        potência e raiz quadrada sem precisar
+                        sair da central.
+                    </p>
+
+                </article>
+
+
+                <!-- ==========================================
+                     08 — GERENCIAMENTO DE COLABORADORES
+                =========================================== -->
+
+                <article>
+
+                    <span class="feature-icon">
+                        08
+                    </span>
+
+                    <small class="admin-label">
+                        ADMINISTRAÇÃO
+                    </small>
+
+                    <h3>
+                        Colaboradores
+                    </h3>
+
+                    <p>
+                        Administradores podem aprovar novos
+                        cadastros, liberar ou bloquear o
+                        acesso de colaboradores à central.
+                    </p>
+
+                </article>
+
+
+                <!-- ==========================================
+                     09 — AUDITORIA E LIXEIRA
+                =========================================== -->
+
+                <article>
+
+                    <span class="feature-icon">
+                        09
+                    </span>
+
+                    <small class="admin-label">
+                        ADMINISTRAÇÃO
+                    </small>
+
+                    <h3>
+                        Auditoria e lixeira
+                    </h3>
+
+                    <p>
+                        Consulte registros de alterações,
+                        acompanhe modificações nos protocolos,
+                        artigos e comentários e restaure
+                        protocolos excluídos, conforme as
+                        permissões administrativas.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==========================================
+         RODAPÉ
+    =========================================== -->
+
+    <footer class="landing-footer">
+
+        <span>
+            Central de Protocolos · Ambiente operacional
+        </span>
+
+        <span>
+            Uso interno · Acesso autorizado
+        </span>
+
+    </footer>
+
+
+    <!-- ==========================================
+         GERENCIAMENTO DO TEMA
+    =========================================== -->
+
     <script>
-        const themeButton = document.getElementById('theme');
+
+        const themeButton =
+            document.getElementById('theme');
+
+
         function applyTheme(dark) {
-            document.body.classList.toggle('dark', dark);
-            themeButton.textContent = dark ? 'Tema claro' : 'Tema escuro';
-            themeButton.setAttribute('aria-pressed', String(dark));
+
+            document.body.classList.toggle(
+                'dark',
+                dark
+            );
+
+            themeButton.textContent =
+                dark
+                    ? 'Tema claro'
+                    : 'Tema escuro';
+
+            themeButton.setAttribute(
+                'aria-pressed',
+                String(dark)
+            );
+
         }
-        applyTheme(localStorage.getItem('theme') === 'dark');
+
+
+        // Recuperar preferência de tema
+
+        applyTheme(
+            localStorage.getItem('theme') === 'dark'
+        );
+
+
+        // Alternar tema
+
         themeButton.addEventListener('click', () => {
-            const dark = !document.body.classList.contains('dark');
+
+            const dark =
+                !document.body.classList.contains('dark');
+
             applyTheme(dark);
-            localStorage.setItem('theme', dark ? 'dark' : 'light');
+
+            localStorage.setItem(
+                'theme',
+                dark ? 'dark' : 'light'
+            );
+
         });
+
     </script>
-    <script type="module" src="assets/js/auth.js"></script>
+
+
+    <!-- ==========================================
+         AUTENTICAÇÃO DO SUPABASE
+    =========================================== -->
+
+    <script
+        type="module"
+        src="assets/js/auth.js"
+    ></script>
+
 </body>
+
 </html>
