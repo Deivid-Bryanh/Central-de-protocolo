@@ -29,7 +29,12 @@ const statusColors = {
 let user;
 let admin = false;
 let mode = 'active';
-const currentPage = document.body.dataset.page || 'mine';
+let currentPage = document.body.dataset.page || 'mine';
+const PAGE_SIZE = 30;
+let page = 0, requestId = 0;
+const cache = new Map();
+const CACHE_TTL = 15000;
+const columns = 'id,protocol_number,article_number,owner_id,status,updated_at,deleted_at';
 
 // ==========================================
 // FUNÇÕES AUXILIARES
@@ -97,7 +102,8 @@ async function update(table, id, values) {
             .single()
     );
 
-    await load();
+    cache.clear();
+    await load(true);
 }
 
 // ==========================================
@@ -177,132 +183,86 @@ async function init() {
 // CARREGAMENTO DOS PROTOCOLOS
 // ==========================================
 
-async function load() {
-
-    try {
-
-        const profile = check(
-            await db
-                .from('profiles')
-                .select('approved, role')
-                .eq('id', user.id)
-                .single()
-        );
-
-        if (
-            !profile.approved ||
-            admin !== (profile.role === 'admin')
-        ) {
-            location.reload();
-            return;
+async function load(force = false) {
+    const token = ++requestId;
+    const root = $('results');
+    const active = mode === 'active';
+    const calculators = mode === 'calculators';
+    $('protocol-view').hidden = calculators;
+    $('calculator-view').hidden = !calculators;
+    $('controls').hidden = !active;
+    $('open-modal').hidden = !active || currentPage !== 'mine';
+    $('pagination').hidden = true;
+    $('page-title').textContent = ({trash:'Lixeira',users:'Colaboradores',audit:'Auditoria',calculators:'Calculadoras'})[mode] || (currentPage === 'mine' ? 'Meus Protocolos' : 'Todos os Protocolos');
+    $('page-description').hidden = !active;
+    $('page-description').textContent = currentPage === 'mine' ? 'Organize e acompanhe seus atendimentos.' : 'Consulte os protocolos da equipe.';
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('selected', b.id === (active ? (currentPage === 'mine' ? 'active' : 'all') : mode)));
+    $('loading').hidden = true;
+    root.setAttribute('aria-busy','false');
+    msg('');
+    root.replaceChildren();
+    if (calculators) {
+        const host = $('calculator-content');
+        if (!host.hasChildNodes()) {
+            el('p','As calculadoras serão integradas na próxima etapa.',host);
+            const link = el('a','Abrir calculadoras existentes',host);
+            link.href = 'calculadoras.html';
         }
-
-        const root = $('results');
-
+        return;
+    }
+    if (!active && !admin) return;
+    const search = active ? $('search').value.trim() : '';
+    const filter = active ? $('filter').value : '';
+    if (search && !/^\d+$/.test(search)) { msg('Informe somente números para pesquisar.'); return; }
+    const key = JSON.stringify([currentPage,mode,page,search,filter]);
+    const render = data => {
         root.replaceChildren();
-
-        $('controls').hidden = mode !== 'active';
-        $('open-modal').hidden = mode !== 'active' || currentPage !== 'mine';
-        $('page-title').textContent = ({trash:'Lixeira',users:'Colaboradores',audit:'Auditoria'})[mode] || (currentPage === 'mine' ? 'Meus Protocolos' : 'Todos os Protocolos');
-        $('page-description').hidden = mode !== 'active';
-        document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected', b.id === mode));
-
-        msg('');
-
-        if (mode === 'users') {
-
-            if (!admin) return;
-
-            await loadUsers(root);
-
+        const count = el('p', `${data.count} protocolos encontrados`,root);
+        count.style.gridColumn = '1 / -1';
+        for (const protocol of data.rows) renderProtocol(protocol,root);
+        $('pagination').hidden = false;
+        $('page-info').textContent = `Página ${page+1} de ${Math.max(1,Math.ceil(data.count/PAGE_SIZE))}`;
+        $('previous-page').disabled = page === 0;
+        $('next-page').disabled = (page+1)*PAGE_SIZE >= data.count;
+    };
+    try {
+        const cached = cache.get(key);
+        if (!force && active && cached && Date.now()-cached.time < CACHE_TTL) {
+            render(cached.data);
             return;
         }
-
-        if (mode === 'audit') {
-
-            if (!admin) return;
-
-            await loadAudit(root);
-
+        $('loading').hidden = false;
+        root.setAttribute('aria-busy','true');
+        // Verificação de acesso em paralelo à consulta; RLS permanece obrigatória.
+        const profilePromise = db.from('profiles').select('approved,role').eq('id',user.id).single();
+        if (mode === 'users' || mode === 'audit') {
+            const profile = check(await profilePromise);
+            if (token !== requestId) return;
+            if (!profile.approved || admin !== (profile.role === 'admin')) { cache.clear(); location.reload(); return; }
+            const detached = document.createElement('div');
+            if (mode === 'users') await loadUsers(detached); else await loadAudit(detached);
+            if (token === requestId) root.replaceChildren(...detached.childNodes);
             return;
         }
-
-        if (mode === 'trash' && !admin) return;
-
-        let query = db
-            .from('protocols')
-            .select('*')
-            .order('updated_at', {
-                ascending: false
-            });
-
-        if (mode === 'trash') {
-
-            query = query.not(
-                'deleted_at',
-                'is',
-                null
-            );
-
-        } else {
-
-            query = query.is(
-                'deleted_at',
-                null
-            );
-        }
-
-        if ($('filter').value && mode === 'active') {
-
-            query = query.eq(
-                'status',
-                $('filter').value
-            );
-        }
-
-        const search = $('search').value.trim();
-
-        if (search && mode === 'active') {
-
-            // Pesquisa por protocolo ou artigo, sem inserir
-            // caracteres especiais na expressão do PostgREST.
-            if (!/^\d+$/.test(search)) {
-                msg('Informe somente números para pesquisar.');
-                return;
-            }
-
-            query = query.or(
-                `protocol_number.ilike.%${search}%,article_number.ilike.%${search}%`
-            );
-        }
-
- // Exibir somente os protocolos do usuário conectado
-// quando estiver na página Meus Protocolos.
-
-        if (currentPage === 'mine' && mode === 'active') {
-
-            query = query.eq('owner_id', user.id);
-
-        }
-
-        const protocols = check(
-            await query.limit(500)
-        );
-
-        el(
-            'p',
-            protocols.length + ' protocolos encontrados',
-            root
-        );
-
-        for (const protocol of protocols) {
-
-            renderProtocol(protocol, root);
-        }
-
-    } catch (error) {
-
-        msg(error.message);
+        let query = db.from('protocols').select(columns,{count:'exact'}).order('updated_at',{ascending:false}).order('id');
+        query = mode === 'trash' ? query.not('deleted_at','is',null) : query.is('deleted_at',null);
+        if (filter) query = query.eq('status',filter);
+        if (search) query = query.or(`protocol_number.ilike.%${search}%,article_number.ilike.%${search}%`);
+        if (active && currentPage === 'mine') query = query.eq('owner_id',user.id);
+        const [profileResult,result] = await Promise.all([profilePromise,query.range(page*PAGE_SIZE,(page+1)*PAGE_SIZE-1)]);
+        if (token !== requestId) return;
+        const profile = check(profileResult);
+        if (!profile.approved || admin !== (profile.role === 'admin')) { cache.clear(); location.reload(); return; }
+        const rows = check(result);
+        const count = result.count ?? rows.length;
+        if (page > 0 && page*PAGE_SIZE >= count) { page = Math.max(0,Math.ceil(count/PAGE_SIZE)-1); return load(true); }
+        const data = {rows,count};
+        if (active) { if(cache.size >= 20) cache.delete(cache.keys().next().value); cache.set(key,{time:Date.now(),data}); }
+        render(data);
+    } catch(error) {
+        if (token === requestId) msg(error.message || String(error));
+    } finally {
+        if (token === requestId) { $('loading').hidden = true; root.setAttribute('aria-busy','false'); }
     }
 }
 
@@ -348,7 +308,15 @@ function renderProtocol(protocol, root) {
     el('strong', protocol.protocol_number, card);
     el('span', 'Artigo: ' + (protocol.article_number || 'Não informado'), card);
     el('small', 'Atualizado: ' + date(protocol.updated_at), card).className = 'card-date';
-    card.onclick = () => openProtocol(protocol);
+    card.onclick = async () => {
+        card.disabled = true;
+        try {
+            const fresh = check(await db.from('protocols').select(columns).eq('id',protocol.id).single());
+            if (!fresh || (mode === 'active' && fresh.deleted_at)) throw new Error('Protocolo indisponível. Atualize a listagem.');
+            if (card.isConnected) await openProtocol(fresh);
+        } catch(error) { msg(error.message || String(error)); }
+        finally { card.disabled = false; }
+    };
 }
 
 async function openProtocol(protocol) {
@@ -466,7 +434,9 @@ $('create-form').onsubmit = async event => {
             p_article: article || null
         }));
         modal.close();
-        await load();
+        cache.clear();
+        page = 0;
+        await load(true);
         msg(result + ' protocolo(s) cadastrado(s). ' + (numbers.length-result) + ' duplicado(s) ignorado(s).');
     } catch(error) { $('modal-msg').textContent = error.message; }
     finally { $('add').disabled = $('close-modal').disabled = $('cancel-modal').disabled = false; }
@@ -545,7 +515,8 @@ async function loadComments(protocol, area) {
                         .single()
                 );
 
-                await loadComments(protocol, area);
+                cache.clear();
+        await loadComments(protocol, area);
             });
 
             btn(item, 'Excluir', async () => {
@@ -566,7 +537,8 @@ async function loadComments(protocol, area) {
                         .single()
                 );
 
-                await loadComments(protocol, area);
+                cache.clear();
+        await loadComments(protocol, area);
             });
         }
 
@@ -607,7 +579,8 @@ async function loadComments(protocol, area) {
                     })
             );
 
-            await loadComments(protocol, area);
+            cache.clear();
+        await loadComments(protocol, area);
         });
     }
 }
@@ -734,28 +707,37 @@ async function loadAudit(root) {
 // NAVEGAÇÃO
 // ==========================================
 
-for (const id of [
-    'active',
-    'trash',
-    'users',
-    'audit'
-]) {
-
-    $(id).onclick = () => {
-
-        if (id !== 'active' && !admin) return;
-
-        mode = id;
-
-        load();
-    };
+function navigate(view) {
+    if (['trash','users','audit'].includes(view) && !admin) return;
+    if (details.open) details.close();
+    if (view === 'mine' || view === 'all') { currentPage = view; mode = 'active'; }
+    else mode = view;
+    page = 0;
+    $('search').value = '';
+    $('filter').value = '';
+    load();
 }
-
-$('refresh').onclick = load;
-
-$('search').onchange = load;
-
-$('filter').onchange = load;
+for (const button of document.querySelectorAll('nav [data-view]')) {
+    button.onclick = () => navigate(button.dataset.view);
+}
+$('refresh').onclick = () => { cache.clear(); load(true); };
+let searchTimer;
+$('search').oninput = () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { if (mode === 'active') { page = 0; load(); } },300);
+};
+$('filter').onchange = () => { page = 0; load(); };
+$('previous-page').onclick = () => { if(page > 0) { page--; load(); } };
+$('next-page').onclick = () => { page++; load(); };
+// Limpa dados em memória quando a sessão termina ou muda de usuário.
+db.auth.onAuthStateChange((event,session) => {
+    if (event === 'SIGNED_OUT' || (user && session?.user?.id !== user.id)) {
+        cache.clear(); ++requestId;
+        $('results').replaceChildren(); $('main').hidden = true;
+        if (details.open) details.close();
+        location.href = '../index.html';
+    }
+});
 
 // ==========================================
 // TEMA CLARO E ESCURO
@@ -784,6 +766,7 @@ $('theme').onclick = () => {
 
 $('logout').onclick = async () => {
 
+    cache.clear();
     await db.auth.signOut();
 
     window.location.href = '../index.html';
