@@ -202,14 +202,49 @@ async function load(force = false) {
     msg('');
     root.replaceChildren();
     if (calculators) {
-        const host = $('calculator-content');
-        if (!host.hasChildNodes()) {
-            el('p','As calculadoras serão integradas na próxima etapa.',host);
-            const link = el('a','Abrir calculadoras existentes',host);
-            link.href = 'calculadoras.html';
+
+    const host = $('calculator-content');
+
+    $('page-description').hidden = false;
+
+    $('page-description').textContent =
+        'Realize cálculos financeiros e operações do dia a dia.';
+
+    try {
+
+        if (!host.querySelector('.calc-grid')) {
+
+            const response = await fetch(
+                './calculadoras.html'
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    'Não foi possível carregar as calculadoras.'
+                );
+            }
+
+            const html = await response.text();
+
+            if (token !== requestId) return;
+
+            host.innerHTML = html;
+
         }
-        return;
+
+        initCalculators(host);
+
+    } catch (error) {
+
+        if (token === requestId) {
+            host.textContent = error.message;
+        }
+
     }
+
+    return;
+
+}
     if (!active && !admin) return;
     const search = active ? $('search').value.trim() : '';
     const filter = active ? $('filter').value : '';
