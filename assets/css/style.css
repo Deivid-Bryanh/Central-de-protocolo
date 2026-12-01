@@ -1,3 +1,4 @@
+
 /* ==========================================
    CONFIGURAÇÕES GERAIS
 ========================================== */
@@ -240,6 +241,11 @@ button {
     color: var(--on);
     font-weight: 650;
     cursor: pointer;
+
+    transition:
+        background .18s ease,
+        border-color .18s ease,
+        filter .18s ease;
 }
 
 button.secondary,
@@ -263,6 +269,16 @@ textarea:focus-visible,
 select:focus-visible {
     outline: 2px solid #888;
     outline-offset: 2px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--muted);
+    opacity: .8;
 }
 
 
@@ -340,6 +356,129 @@ article select {
 
 
 /* ==========================================
+   ARTIGO UTILIZADO NO PROTOCOLO
+========================================== */
+
+.article-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    background: var(--bg);
+
+    border: 1px solid var(--line);
+    border-radius: 12px;
+
+    padding: 16px;
+    margin: 16px 0;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease;
+}
+
+.article-info:hover {
+    border-color: var(--muted);
+}
+
+
+/* Identificação do campo */
+
+.article-label {
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+
+/* Número do artigo */
+
+.article-number {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: .5px;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+
+
+/* Protocolos sem artigo registrado */
+
+.article-number.empty {
+    color: var(--muted);
+
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+
+/* Botões de gerenciamento do artigo */
+
+.article-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.article-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    margin: 0;
+    padding: 8px 12px;
+
+    background: var(--surface);
+    color: var(--text);
+
+    border: 1px solid var(--line);
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.article-actions button:hover {
+    background: var(--hover);
+}
+
+
+/* Campo para edição do artigo */
+
+.article-edit {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.article-edit input {
+    flex: 1;
+    min-width: 100px;
+    width: 100%;
+}
+
+
+/* ==========================================
    ÁREA DE COMENTÁRIOS
 ========================================== */
 
@@ -367,7 +506,7 @@ dialog {
 
     padding: 28px;
 
-    width: min(520px, calc(100% - 24px));
+    width: min(560px, calc(100% - 24px));
     max-height: 90vh;
 
     overflow: auto;
@@ -386,6 +525,7 @@ dialog label {
     margin: 18px 0 7px;
 }
 
+dialog input,
 dialog textarea,
 dialog select {
     width: 100%;
@@ -396,8 +536,33 @@ dialog small {
     margin-top: 6px;
 }
 
+
+/* ==========================================
+   CAMPO DO ARTIGO NO MODAL
+========================================== */
+
+#article-number {
+    width: 100%;
+
+    font-variant-numeric: tabular-nums;
+}
+
+#article-number:focus {
+    border-color: var(--muted);
+}
+
+#article-number:invalid {
+    border-color: #dc2626;
+}
+
+
+/* ==========================================
+   BOTÕES DO MODAL
+========================================== */
+
 .actions {
     justify-content: flex-end;
+    flex-wrap: wrap;
     margin-top: 18px;
 }
 
@@ -482,6 +647,68 @@ dialog small {
 
     .account {
         justify-content: flex-start;
+    }
+
+    .article-info {
+        padding: 14px;
+    }
+
+    .article-number {
+        font-size: 20px;
+    }
+
+    .article-actions {
+        gap: 6px;
+    }
+
+    .article-actions button {
+        flex: 1;
+    }
+
+    dialog {
+        padding: 20px;
+        max-height: 92vh;
+    }
+
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE — TELAS PEQUENAS
+========================================== */
+
+@media (max-width: 420px) {
+
+    .workspace {
+        padding: 14px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+    }
+
+    .toolbar input,
+    .toolbar select,
+    .toolbar button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .article-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .article-actions button {
+        width: 100%;
+    }
+
+    .actions button {
+        flex: 1;
+    }
+
+    dialog {
+        padding: 16px;
     }
 
 }
