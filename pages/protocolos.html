@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -89,11 +90,14 @@
             <button onclick="location.href='todos-protocolos.html'">
                 Todos os Protocolos
             </button>
+
+
             <!-- Ferramentas de cálculo -->
 
             <button onclick="location.href='calculadoras.html'">
                 Calculadoras
             </button>
+
 
             <!-- Funções exclusivas do administrador -->
 
@@ -156,12 +160,14 @@
             <section id="controls" class="panel toolbar">
 
 
-                <!-- Pesquisa pelo número do protocolo -->
+                <!-- Pesquisa por protocolo ou artigo -->
 
                 <input
+                    type="search"
                     id="search"
-                    placeholder="Pesquisar número do protocolo"
-                    aria-label="Pesquisar protocolo"
+                    placeholder="Pesquisar protocolo ou artigo"
+                    aria-label="Pesquisar protocolo ou artigo"
+                    autocomplete="off"
                 >
 
 
@@ -268,6 +274,30 @@
 
 
             <!-- ==========================================
+                 NÚMERO DO ARTIGO UTILIZADO
+            =========================================== -->
+
+            <label for="article-number">
+                Número do artigo utilizado (opcional)
+            </label>
+
+            <input
+                type="text"
+                id="article-number"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                placeholder="Ex.: 001234"
+                autocomplete="off"
+                title="Informe somente números"
+            >
+
+            <small>
+                Informe o número do artigo utilizado
+                durante o atendimento.
+            </small>
+
+
+            <!-- ==========================================
                  STATUS INICIAL
             =========================================== -->
 
@@ -292,9 +322,13 @@
                 placeholder="Adicione uma observação, sem dados pessoais."
             ></textarea>
 
+
+            <!-- Informações sobre cadastro em lote -->
+
             <small>
-                O mesmo status e comentário serão aplicados
-                a todos os novos protocolos deste lote.
+                O mesmo artigo, status e comentário serão
+                aplicados a todos os novos protocolos
+                deste lote.
             </small>
 
 
