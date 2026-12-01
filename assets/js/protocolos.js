@@ -262,9 +262,15 @@ async function load() {
 
         if (search && mode === 'active') {
 
-            query = query.ilike(
-                'protocol_number',
-                '%' + search + '%'
+            // Pesquisa por protocolo ou artigo, sem inserir
+            // caracteres especiais na expressão do PostgREST.
+            if (!/^\d+$/.test(search)) {
+                msg('Informe somente números para pesquisar.');
+                return;
+            }
+
+            query = query.or(
+                `protocol_number.ilike.%${search}%,article_number.ilike.%${search}%`
             );
         }
 
@@ -347,6 +353,70 @@ function renderProtocol(protocol, root) {
             date(protocol.last_checked_at),
         card
     );
+
+    // ==========================================
+    // ARTIGO UTILIZADO
+    // ==========================================
+
+    const articleInfo = el('div', '', card);
+    articleInfo.className = 'article-info';
+
+    el('span', 'ARTIGO UTILIZADO', articleInfo)
+        .className = 'article-label';
+
+    const articleValue = el(
+        'span',
+        protocol.article_number || 'Não informado',
+        articleInfo
+    );
+
+    articleValue.className = 'article-number' +
+        (protocol.article_number ? '' : ' empty');
+
+    const articleActions = el('div', '', articleInfo);
+    articleActions.className = 'article-actions';
+
+    if (protocol.article_number) {
+        btn(articleActions, 'Copiar artigo', async () => {
+            await navigator.clipboard.writeText(protocol.article_number);
+            msg('Número do artigo copiado.');
+        });
+    }
+
+    if (mode === 'active' && (admin || protocol.owner_id === user.id)) {
+        btn(articleActions, protocol.article_number ? 'Alterar artigo' : 'Adicionar artigo', async () => {
+            const existing = articleInfo.querySelector('.article-edit');
+            if (existing) {
+                existing.remove();
+                return;
+            }
+
+            const editor = el('div', '', articleInfo);
+            editor.className = 'article-edit';
+
+            const input = el('input', '', editor);
+            input.type = 'text';
+            input.inputMode = 'numeric';
+            input.placeholder = 'Número do artigo';
+            input.setAttribute('aria-label', 'Número do artigo');
+            input.value = protocol.article_number || '';
+
+            btn(editor, 'Salvar', async () => {
+                const value = input.value.trim();
+                if (value && !/^\d+$/.test(value)) {
+                    msg('Informe somente números no artigo.');
+                    return;
+                }
+                await update('protocols', protocol.id, {
+                    article_number: value || null
+                });
+                msg('Artigo atualizado com sucesso.');
+            });
+
+            btn(editor, 'Cancelar', async () => editor.remove());
+            input.focus();
+        });
+    }
 
     // Lixeira exclusiva do administrador
     if (mode === 'trash') {
@@ -476,12 +546,22 @@ $('create-form').onsubmit = async event => {
     if (!numbers.length || numbers.some(n => !/^\d+$/.test(n))) {
         $('modal-msg').textContent = 'Informe números de protocolo válidos.'; return;
     }
+    const article = $('article-number').value.trim();
+    if (article && !/^\d+$/.test(article)) {
+        $('modal-msg').textContent = 'Informe somente números no artigo.';
+        return;
+    }
+    if (numbers.length > 500) {
+        $('modal-msg').textContent = 'Cadastre até 500 protocolos por lote.';
+        return;
+    }
     $('add').disabled = true;
     $('close-modal').disabled = $('cancel-modal').disabled = true;
     try {
         const result = check(await db.rpc('create_protocol_batch', {
             p_numbers: numbers, p_status: $('initial-status').value,
-            p_comment: $('initial-comment').value.trim()
+            p_comment: $('initial-comment').value.trim(),
+            p_article: article || null
         }));
         modal.close();
         await load();
