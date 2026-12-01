@@ -1,96 +1,258 @@
-/* Layout das ferramentas */
+
+/* ==========================================
+   CENTRAL DE PROTOCOLOS
+   CALCULADORAS — SPA
+========================================== */
+
+#calculator-view {
+    width: 100%;
+    min-width: 0;
+}
+
+#calculator-content {
+    width: 100%;
+    min-width: 0;
+}
+
+/* ==========================================
+   LAYOUT DAS FERRAMENTAS
+========================================== */
+
 .calc-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 340px), 1fr)
+    );
+
     gap: 20px;
     align-items: start;
 }
 
-.calc-panel {
+.calc-grid .calc-panel {
     display: grid;
     gap: 14px;
     min-width: 0;
 }
 
-.calc-panel label {
+.calc-grid .calc-panel h2 {
+    margin: 0 0 8px;
+}
+
+.calc-grid .calc-panel label {
     font-weight: 650;
 }
 
-.calc-panel input {
+.calc-grid .calc-panel input {
     width: 100%;
+    min-width: 0;
     font-size: 20px;
     font-variant-numeric: tabular-nums;
 }
 
-/* Botões e seletores */
-.calc-tabs, .calc-presets {
+
+/* ==========================================
+   BOTÕES E SELETORES
+========================================== */
+
+.calc-grid .calc-tabs,
+.calc-grid .calc-presets {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
 }
 
-.calc-tabs button {
+.calc-grid .calc-tabs button {
     flex: 1;
 }
 
-.calc-tabs button[aria-pressed="false"], .calc-presets button,
-.calc-keys button:not(.calc-equals) {
+.calc-grid .calc-tabs button[aria-pressed="false"],
+.calc-grid .calc-presets button,
+.calc-grid .calc-keys button:not(.calc-equals) {
     background: var(--surface);
     color: var(--text);
 }
 
-/* Resultados financeiros */
-.calc-summary {
+.calc-grid .calc-tabs button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on);
+}
+
+.calc-grid .calc-presets button:hover,
+.calc-grid .calc-keys button:not(.calc-equals):hover {
+    background: var(--hover);
+}
+
+.calc-grid button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   RESULTADOS FINANCEIROS
+========================================== */
+
+.calc-grid .calc-summary {
     background: var(--hover);
     padding: 20px;
     border-radius: 12px;
+
     display: grid;
     gap: 12px;
+
+    min-width: 0;
 }
 
-.calc-summary div {
+.calc-grid .calc-summary div {
     display: flex;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
 }
 
-.calc-summary hr {
+.calc-grid .calc-summary hr {
     width: 100%;
     border: 0;
     border-top: 1px solid var(--line);
 }
 
-#total, .calc-answer {
+.calc-grid .calc-summary span {
+    color: var(--muted);
+}
+
+.calc-grid .calc-summary strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.calc-grid #total,
+.calc-grid .calc-answer {
     font-size: clamp(24px, 4vw, 36px);
     font-weight: 750;
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
 }
 
-#finance-error {
+.calc-grid #finance-error {
     margin: 0;
+    color: #dc2626;
+    font-size: 12px;
 }
 
-/* Teclado convencional */
-.calc-answer {
+body.dark .calc-grid #finance-error {
+    color: #fca5a5;
+}
+
+.calc-grid #finance-error:empty {
+    display: none;
+}
+
+
+/* ==========================================
+   CALCULADORA CONVENCIONAL
+========================================== */
+
+.calc-grid .calc-answer {
+    display: block;
     text-align: right;
+
     background: var(--hover);
     padding: 18px;
     border-radius: 10px;
+
+    min-width: 0;
+    min-height: 76px;
 }
 
-.calc-keys {
+.calc-grid .calc-keys {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    grid-template-columns: repeat(
+        4,
+        minmax(0, 1fr)
+    );
+
     gap: 8px;
 }
 
-.calc-keys button {
+.calc-grid .calc-keys button {
     min-height: 48px;
+    min-width: 0;
     font-size: 18px;
+    padding: 10px 6px;
+
+    touch-action: manipulation;
 }
 
-.calc-equals {
+.calc-grid .calc-equals {
     grid-column: span 2;
+}
+
+.calc-grid #copy-answer {
+    width: 100%;
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 760px) {
+
+    .calc-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .calc-grid .calc-panel {
+        padding: 18px;
+    }
+
+    .calc-grid .calc-summary {
+        padding: 16px;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .calc-grid .calc-panel {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .calc-grid .calc-keys {
+        gap: 6px;
+    }
+
+    .calc-grid .calc-keys button {
+        min-height: 46px;
+        font-size: 16px;
+    }
+
+    .calc-grid .calc-presets button {
+        flex: 1;
+    }
+
+    .calc-grid .calc-tabs button {
+        min-width: 100px;
+    }
+
+}
+
+
+/* ==========================================
+   ACESSIBILIDADE
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .calc-grid *,
+    .calc-grid *::before,
+    .calc-grid *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
 }
