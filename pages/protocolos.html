@@ -4,9 +4,7 @@
 
 <head>
 
-    <!-- ==========================================
-         CONFIGURAÇÕES DA PÁGINA
-    =========================================== -->
+    <!-- CONFIGURAÇÕES DA PÁGINA -->
 
     <meta charset="utf-8">
 
@@ -15,7 +13,7 @@
         content="width=device-width, initial-scale=1"
     >
 
-    <title>Meus Protocolos | Central</title>
+    <title>Central de Protocolos</title>
 
     <link
         rel="stylesheet"
@@ -27,12 +25,10 @@
 <body data-page="mine">
 
     <!-- ==========================================
-         CABEÇALHO
+         CABEÇALHO PERMANENTE
     =========================================== -->
 
     <header>
-
-        <!-- Identidade visual do sistema -->
 
         <div class="brand">
 
@@ -48,18 +44,23 @@
 
         </div>
 
-
-        <!-- Informações e configurações da conta -->
-
         <div class="account">
 
             <span id="identity"></span>
 
-            <button id="theme" class="secondary">
+            <button
+                id="theme"
+                class="secondary"
+                type="button"
+            >
                 Alternar tema
             </button>
 
-            <button id="logout" class="secondary">
+            <button
+                id="logout"
+                class="secondary"
+                type="button"
+            >
                 Sair
             </button>
 
@@ -69,47 +70,72 @@
 
 
     <!-- ==========================================
-         CONTEÚDO PRINCIPAL
+         AMBIENTE DE TRABALHO
     =========================================== -->
 
     <main id="main" hidden>
 
 
         <!-- ==========================================
-             MENU LATERAL
+             MENU LATERAL PERMANENTE
         =========================================== -->
 
-        <nav>
+        <nav id="sidebar">
 
             <small>ESPAÇO DE TRABALHO</small>
 
-            <button id="active" class="selected">
+            <button
+                id="active"
+                data-view="mine"
+                class="selected"
+                type="button"
+            >
                 Meus Protocolos
             </button>
 
-            <button onclick="location.href='todos-protocolos.html'">
+            <button
+                id="all"
+                data-view="all"
+                type="button"
+            >
                 Todos os Protocolos
             </button>
 
-
-            <!-- Ferramentas de cálculo -->
-
-            <button onclick="location.href='calculadoras.html'">
+            <button
+                id="calculators"
+                data-view="calculators"
+                type="button"
+            >
                 Calculadoras
             </button>
 
 
-            <!-- Funções exclusivas do administrador -->
+            <!-- ADMINISTRAÇÃO -->
 
-            <button id="trash" hidden>
+            <button
+                id="trash"
+                data-view="trash"
+                type="button"
+                hidden
+            >
                 Lixeira
             </button>
 
-            <button id="users" hidden>
+            <button
+                id="users"
+                data-view="users"
+                type="button"
+                hidden
+            >
                 Colaboradores
             </button>
 
-            <button id="audit" hidden>
+            <button
+                id="audit"
+                data-view="audit"
+                type="button"
+                hidden
+            >
                 Auditoria
             </button>
 
@@ -117,17 +143,17 @@
 
 
         <!-- ==========================================
-             ÁREA DE TRABALHO
+             ÁREA DE TRABALHO DINÂMICA
         =========================================== -->
 
-        <div class="workspace">
+        <div class="workspace" id="workspace">
 
             <div class="eyebrow">
                 GESTÃO OPERACIONAL
             </div>
 
 
-            <!-- Título e descrição da página -->
+            <!-- CABEÇALHO DINÂMICO -->
 
             <div class="heading">
 
@@ -143,10 +169,10 @@
 
                 </div>
 
-
-                <!-- Botão para abrir o modal de cadastro -->
-
-                <button id="open-modal">
+                <button
+                    id="open-modal"
+                    type="button"
+                >
                     ＋ Novo protocolo
                 </button>
 
@@ -154,58 +180,136 @@
 
 
             <!-- ==========================================
-                 PESQUISA E FILTROS
+                 VISUALIZAÇÃO DE PROTOCOLOS
             =========================================== -->
 
-            <section id="controls" class="panel toolbar">
+            <div id="protocol-view">
 
 
-                <!-- Pesquisa por protocolo ou artigo -->
+                <!-- PESQUISA E FILTROS -->
 
-                <input
-                    type="search"
-                    id="search"
-                    placeholder="Pesquisar protocolo ou artigo"
-                    aria-label="Pesquisar protocolo ou artigo"
-                    autocomplete="off"
+                <section
+                    id="controls"
+                    class="panel toolbar"
                 >
 
+                    <input
+                        type="search"
+                        id="search"
+                        placeholder="Pesquisar protocolo ou artigo"
+                        aria-label="Pesquisar protocolo ou artigo"
+                        autocomplete="off"
+                    >
 
-                <!-- Filtro por status -->
+                    <select
+                        id="filter"
+                        aria-label="Filtrar status"
+                    >
 
-                <select
-                    id="filter"
-                    aria-label="Filtrar status"
+                        <option value="">
+                            Todos os status
+                        </option>
+
+                    </select>
+
+                    <button
+                        id="refresh"
+                        class="secondary"
+                        type="button"
+                    >
+                        Atualizar
+                    </button>
+
+                </section>
+
+
+                <!-- MENSAGENS -->
+
+                <p
+                    id="msg"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+
+                <!-- INDICADOR DE CARREGAMENTO -->
+
+                <div
+                    id="loading"
+                    role="status"
+                    aria-live="polite"
+                    hidden
                 >
 
-                    <option value="">
-                        Todos os status
-                    </option>
+                    <span class="loading-spinner"></span>
 
-                </select>
+                    Carregando informações...
+
+                </div>
 
 
-                <!-- Atualização da listagem -->
+                <!-- LISTAGEM DE CARTÕES -->
 
-                <button id="refresh" class="secondary">
-                    Atualizar
-                </button>
+                <section
+                    id="results"
+                    aria-label="Resultados da consulta"
+                    aria-busy="false"
+                ></section>
+
+
+                <!-- ==========================================
+                     PAGINAÇÃO
+                =========================================== -->
+
+                <div
+                    id="pagination"
+                    class="pagination"
+                    hidden
+                >
+
+                    <button
+                        id="previous-page"
+                        class="secondary"
+                        type="button"
+                        disabled
+                    >
+                        ← Anterior
+                    </button>
+
+                    <span
+                        id="page-info"
+                        aria-live="polite"
+                    >
+                        Página 1
+                    </span>
+
+                    <button
+                        id="next-page"
+                        class="secondary"
+                        type="button"
+                        disabled
+                    >
+                        Próxima →
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==========================================
+                 VISUALIZAÇÃO DAS CALCULADORAS
+            =========================================== -->
+
+            <section
+                id="calculator-view"
+                aria-label="Ferramentas de cálculo"
+                hidden
+            >
+
+                <div id="calculator-content"></div>
 
             </section>
-
-
-            <!-- ==========================================
-                 MENSAGENS DO SISTEMA
-            =========================================== -->
-
-            <p id="msg" role="status"></p>
-
-
-            <!-- ==========================================
-                 LISTAGEM DE PROTOCOLOS
-            =========================================== -->
-
-            <section id="results"></section>
 
         </div>
 
@@ -216,14 +320,12 @@
          MODAL DE CADASTRO DE PROTOCOLOS
     =========================================== -->
 
-    <dialog id="create-modal">
+    <dialog
+        id="create-modal"
+        aria-labelledby="create-title"
+    >
 
         <form id="create-form">
-
-
-            <!-- ==========================================
-                 CABEÇALHO DO MODAL
-            =========================================== -->
 
             <div class="heading">
 
@@ -233,12 +335,11 @@
                         CADASTRO
                     </div>
 
-                    <h2>Novo protocolo</h2>
+                    <h2 id="create-title">
+                        Novo protocolo
+                    </h2>
 
                 </div>
-
-
-                <!-- Botão para fechar o modal -->
 
                 <button
                     type="button"
@@ -252,9 +353,7 @@
             </div>
 
 
-            <!-- ==========================================
-                 NÚMERO DO PROTOCOLO
-            =========================================== -->
+            <!-- NÚMERO DO PROTOCOLO -->
 
             <label for="numbers">
                 Número do protocolo
@@ -273,9 +372,7 @@
             </small>
 
 
-            <!-- ==========================================
-                 NÚMERO DO ARTIGO UTILIZADO
-            =========================================== -->
+            <!-- NÚMERO DO ARTIGO -->
 
             <label for="article-number">
                 Número do artigo utilizado (opcional)
@@ -297,9 +394,7 @@
             </small>
 
 
-            <!-- ==========================================
-                 STATUS INICIAL
-            =========================================== -->
+            <!-- STATUS INICIAL -->
 
             <label for="initial-status">
                 Status inicial
@@ -308,9 +403,7 @@
             <select id="initial-status"></select>
 
 
-            <!-- ==========================================
-                 COMENTÁRIO INICIAL
-            =========================================== -->
+            <!-- COMENTÁRIO INICIAL -->
 
             <label for="initial-comment">
                 Comentário inicial (opcional)
@@ -322,9 +415,6 @@
                 placeholder="Adicione uma observação, sem dados pessoais."
             ></textarea>
 
-
-            <!-- Informações sobre cadastro em lote -->
-
             <small>
                 O mesmo artigo, status e comentário serão
                 aplicados a todos os novos protocolos
@@ -332,16 +422,16 @@
             </small>
 
 
-            <!-- ==========================================
-                 MENSAGENS DO MODAL
-            =========================================== -->
+            <!-- MENSAGENS DO CADASTRO -->
 
-            <p id="modal-msg" role="status"></p>
+            <p
+                id="modal-msg"
+                role="status"
+                aria-live="polite"
+            ></p>
 
 
-            <!-- ==========================================
-                 BOTÕES DO MODAL
-            =========================================== -->
+            <!-- AÇÕES -->
 
             <div class="actions">
 
@@ -353,7 +443,10 @@
                     Cancelar
                 </button>
 
-                <button id="add" type="submit">
+                <button
+                    id="add"
+                    type="submit"
+                >
                     Cadastrar protocolo(s)
                 </button>
 
@@ -365,7 +458,7 @@
 
 
     <!-- ==========================================
-         CARREGAMENTO DO JAVASCRIPT
+         JAVASCRIPT PRINCIPAL
     =========================================== -->
 
     <script
