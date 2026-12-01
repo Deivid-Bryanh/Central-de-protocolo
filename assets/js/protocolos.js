@@ -59,7 +59,9 @@ function btn(parent, text, action) {
         try {
             await action();
         } catch (error) {
-            msg(error.message);
+            const target = button.closest('.protocol-details')?.querySelector('.detail-message');
+            if (target) target.textContent = error.message;
+            else msg(error.message);
         } finally {
             button.disabled = false;
         }
@@ -308,219 +310,119 @@ async function load() {
 // EXIBIR PROTOCOLO
 // ==========================================
 
+// Janela criada pelo JavaScript, compartilhada pelas duas páginas.
+const details = document.createElement('dialog');
+details.className = 'protocol-details';
+details.setAttribute('aria-labelledby', 'details-title');
+document.body.appendChild(details);
+
+const visualStyle = document.createElement('style');
+visualStyle.textContent = `
+#results:has(.protocol-card) {grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));align-items:start}
+#results .protocol-card {display:block;text-align:left;width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-top:4px solid var(--status);border-radius:12px;padding:16px;overflow-wrap:anywhere;transition:transform .15s,background .15s}
+.protocol-card:hover {transform:translateY(-2px);background:var(--hover)!important}
+.protocol-card strong,.protocol-card small,.protocol-card span {display:block}
+.protocol-card strong {font-size:21px;margin:5px 0 8px}
+.protocol-card .card-date {border-top:1px solid var(--line);padding-top:10px;margin-top:12px;font-size:11px}
+.protocol-details {width:min(660px,calc(100% - 24px))}
+.protocol-details .detail-fields {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.protocol-details .detail-comments {border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
+.protocol-details .detail-comments > div {background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+.protocol-details .detail-comments hr {display:none}
+.protocol-details .detail-comments button {margin:6px 6px 0 0}
+.protocol-details .detail-message {white-space:pre-wrap;overflow-wrap:anywhere}
+.protocol-details .danger {background:transparent;color:#dc2626;border-color:#dc2626}
+body.dark .protocol-details .danger {color:#fca5a5;border-color:#fca5a5}
+@media(max-width:520px){.protocol-details .detail-fields{grid-template-columns:1fr}}
+`;
+document.head.appendChild(visualStyle);
+
 function renderProtocol(protocol, root) {
+    const card = el('button', '', root);
+    card.type = 'button';
+    card.className = 'protocol-card';
+    card.style.setProperty('--status', statusColors[protocol.status] || '#64748b');
+    card.setAttribute('aria-label', `Abrir protocolo ${protocol.protocol_number}, ${statuses[protocol.status] || protocol.status}`);
+    card.title = statuses[protocol.status] || protocol.status;
+    el('small', 'PROTOCOLO', card);
+    el('strong', protocol.protocol_number, card);
+    el('span', 'Artigo: ' + (protocol.article_number || 'Não informado'), card);
+    el('small', 'Atualizado: ' + date(protocol.updated_at), card).className = 'card-date';
+    card.onclick = () => openProtocol(protocol);
+}
 
-    const card = el('article', '', root);
-    const color = statusColors[protocol.status] || '#64748b';
-    card.style.borderLeft = '5px solid ' + color;
-
-    el(
-        'h2',
-        protocol.protocol_number,
-        card
-    );
-
-    const statusLabel = el('p', statuses[protocol.status] || protocol.status, card);
-    statusLabel.style.backgroundColor = color;
-    statusLabel.style.color = '#ffffff';
-    if (['validar', 'corrigido_em_validacao', 'concluido'].includes(protocol.status)) {
-        statusLabel.style.color = '#111827';
-        statusLabel.style.backgroundColor = ({validar:'#cbd5e1', corrigido_em_validacao:'#fbbf24', concluido:'#86efac'})[protocol.status];
-    }
-    statusLabel.style.fontWeight = '700';
-    statusLabel.style.display = 'inline-block';
-    statusLabel.style.padding = '6px 12px';
-    statusLabel.style.borderRadius = '8px';
-
-    el(
-        'small',
-        protocol.owner_id === user.id
-            ? 'Responsável: Você'
-            : 'Responsável: ' + protocol.owner_id,
-        card
-    );
-
-    el(
-        'p',
-        'Última atualização: ' +
-            date(protocol.updated_at),
-        card
-    );
-
-    el(
-        'p',
-        'Última conferência: ' +
-            date(protocol.last_checked_at),
-        card
-    );
-
-    // ==========================================
-    // ARTIGO UTILIZADO
-    // ==========================================
-
-    const articleInfo = el('div', '', card);
-    articleInfo.className = 'article-info';
-
-    el('span', 'ARTIGO UTILIZADO', articleInfo)
-        .className = 'article-label';
-
-    const articleValue = el(
-        'span',
-        protocol.article_number || 'Não informado',
-        articleInfo
-    );
-
-    articleValue.className = 'article-number' +
-        (protocol.article_number ? '' : ' empty');
-
-    const articleActions = el('div', '', articleInfo);
-    articleActions.className = 'article-actions';
-
-    if (protocol.article_number) {
-        btn(articleActions, 'Copiar artigo', async () => {
-            await navigator.clipboard.writeText(protocol.article_number);
-            msg('Número do artigo copiado.');
-        });
-    }
-
-    if (mode === 'active' && (admin || protocol.owner_id === user.id)) {
-        btn(articleActions, protocol.article_number ? 'Alterar artigo' : 'Adicionar artigo', async () => {
-            const existing = articleInfo.querySelector('.article-edit');
-            if (existing) {
-                existing.remove();
-                return;
-            }
-
-            const editor = el('div', '', articleInfo);
-            editor.className = 'article-edit';
-
-            const input = el('input', '', editor);
-            input.type = 'text';
-            input.inputMode = 'numeric';
-            input.placeholder = 'Número do artigo';
-            input.setAttribute('aria-label', 'Número do artigo');
-            input.value = protocol.article_number || '';
-
-            btn(editor, 'Salvar', async () => {
-                const value = input.value.trim();
-                if (value && !/^\d+$/.test(value)) {
-                    msg('Informe somente números no artigo.');
-                    return;
-                }
-                await update('protocols', protocol.id, {
-                    article_number: value || null
-                });
-                msg('Artigo atualizado com sucesso.');
-            });
-
-            btn(editor, 'Cancelar', async () => editor.remove());
-            input.focus();
-        });
-    }
-
-    // Lixeira exclusiva do administrador
+async function openProtocol(protocol) {
+    details.replaceChildren();
+    const heading = el('div', '', details);
+    heading.className = 'heading';
+    const title = el('div', '', heading);
+    el('small', 'DETALHES DO PROTOCOLO', title);
+    el('h2', protocol.protocol_number, title).id = 'details-title';
+    btn(heading, 'Fechar ×', async () => details.close()).className = 'secondary';
+    el('small', 'Última atualização: ' + date(protocol.updated_at), details);
+    const feedback = el('p', '', details);
+    feedback.className = 'detail-message';
+    feedback.setAttribute('role', 'status');
+    const canEdit = mode === 'active' && (admin || protocol.owner_id === user.id);
+    const fields = el('div', '', details);
+    fields.className = 'detail-fields';
+    const articleField = el('div', '', fields);
+    el('label', 'Número do artigo', articleField).htmlFor = 'detail-article';
+    const article = el('input', '', articleField);
+    article.id = 'detail-article';
+    article.type = 'text';
+    article.inputMode = 'numeric';
+    article.value = protocol.article_number || '';
+    article.readOnly = !canEdit;
+    article.placeholder = 'Não informado';
+    const statusField = el('div', '', fields);
+    el('label', 'Status', statusField).htmlFor = 'detail-status';
+    const status = el('select', '', statusField);
+    status.id = 'detail-status';
+    for (const [key, label] of Object.entries(statuses)) el('option', label, status).value = key;
+    status.value = protocol.status;
+    status.disabled = !canEdit;
+    const paint = () => status.style.borderColor = statusColors[status.value] || '#64748b';
+    status.onchange = paint;
+    paint();
+    const action = (parent, label, fn) => btn(parent, label, async () => {
+        try { feedback.textContent = ''; await fn(); }
+        catch (error) { feedback.textContent = error.message || String(error); }
+    });
     if (mode === 'trash') {
-
-        btn(card, 'Restaurar', async () => {
-
-            await update(
-                'protocols',
-                protocol.id,
-                {
-                    deleted_at: null
-                }
-            );
+        action(details, 'Restaurar protocolo', async () => {
+            await update('protocols', protocol.id, {deleted_at:null});
+            details.close();
         });
-
+        details.showModal();
         return;
     }
-
-    const canEdit =
-        admin || protocol.owner_id === user.id;
-
+    if (!canEdit) el('small', 'Consulta: somente o responsável ou administrador pode alterar este protocolo.', details);
+    const area = el('section', '', details);
+    area.className = 'detail-comments';
+    const actions = el('div', '', details);
+    actions.className = 'actions';
     if (canEdit) {
-
-        const select = el('select', '', card);
-
-        for (const [key, value] of Object.entries(statuses)) {
-
-            const option = el(
-                'option',
-                value,
-                select
-            );
-
-            option.value = key;
-        }
-
-        select.value = protocol.status;
-        function paintSelect() {
-            select.style.border = '2px solid ' + (statusColors[select.value] || '#64748b');
-        }
-        select.addEventListener('change', paintSelect);
-        paintSelect();
-
-        btn(card, 'Salvar status', async () => {
-
-            await update(
-                'protocols',
-                protocol.id,
-                {
-                    status: select.value
-                }
-            );
-        });
-
-        btn(card, 'Marcar como conferido', async () => {
-
-            await update(
-                'protocols',
-                protocol.id,
-                {
-                    last_checked_at:
-                        new Date().toISOString()
-                }
-            );
-        });
-
-        btn(card, 'Excluir protocolo', async () => {
-
-            if (!confirm('Deseja excluir este protocolo?')) {
-                return;
-            }
-
-            await update(
-                'protocols',
-                protocol.id,
-                {
-                    deleted_at:
-                        new Date().toISOString()
-                }
-            );
+        action(actions, 'Excluir protocolo', async () => {
+            if (!confirm('Enviar este protocolo para a lixeira?')) return;
+            await update('protocols', protocol.id, {deleted_at:new Date().toISOString()});
+            details.close();
+        }).className = 'danger';
+        action(actions, 'Salvar modificações', async () => {
+            const value = article.value.trim();
+            if (value && !/^\d+$/.test(value)) throw new Error('Informe somente números no artigo.');
+            const changes = {};
+            if ((value || null) !== (protocol.article_number || null)) changes.article_number = value || null;
+            if (status.value !== protocol.status) changes.status = status.value;
+            if (!Object.keys(changes).length) {feedback.textContent = 'Nenhuma modificação para salvar.';return;}
+            await update('protocols', protocol.id, changes);
+            details.close();
+            msg('Modificações salvas.');
         });
     }
-
-    // Área de comentários
-    const commentsArea = el(
-        'section',
-        '',
-        card
-    );
-
-    commentsArea.hidden = true;
-
-    btn(card, 'Comentários', async () => {
-
-        commentsArea.hidden = !commentsArea.hidden;
-
-        if (!commentsArea.hidden) {
-
-            await loadComments(
-                protocol,
-                commentsArea
-            );
-        }
-    });
+    details.showModal();
+    try { await loadComments(protocol, area); }
+    catch(error) { feedback.textContent = error.message || String(error); }
 }
 
 // ==========================================
@@ -581,14 +483,12 @@ async function loadComments(protocol, area) {
 
     el('h3', 'Observações e comentários', area);
 
-    const comments = check(
-        await db
-            .from('comments')
-            .select('*')
-            .eq('protocol_id', protocol.id)
-            .is('deleted_at', null)
-            .order('created_at')
-    );
+    const comments = [];
+    for (let offset = 0; ; offset += 500) {
+        const page = check(await db.from('comments').select('*').eq('protocol_id', protocol.id).is('deleted_at', null).order('created_at').order('id').range(offset, offset + 499));
+        comments.push(...page);
+        if (page.length < 500) break;
+    }
 
     if (!comments.length) {
 
