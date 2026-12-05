@@ -1,18 +1,18 @@
 
 /* ==========================================
    CENTRAL DE PROTOCOLOS
-   MÓDULO DE CALCULADORAS — SPA
+   CALCULADORAS — PADRÃO BRASILEIRO
+   Compatível com SPA
 ========================================== */
 
 const initialized = new WeakSet();
 
 export function initCalculators(root = document) {
 
-    // Evita inicializações duplicadas
     const container = root.querySelector('.calc-grid');
 
     if (!container) {
-        throw new Error('Componente de calculadoras não encontrado.');
+        throw new Error('Calculadoras não encontradas.');
     }
 
     if (initialized.has(container)) return;
@@ -26,41 +26,37 @@ export function initCalculators(root = document) {
 
 
     /* ==========================================
+       VALORES MONETÁRIOS BRASILEIROS
+    ========================================== */
+
+    function parseBR(value) {
+
+        const text = String(value)
+            .trim()
+            .replace(/^R\$\s*/, '');
+
+        const pattern =
+            /^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/;
+
+        if (!pattern.test(text)) return NaN;
+
+        return Number(
+            text.replace(/\./g, '').replace(',', '.')
+        );
+    }
+
+
+    /* ==========================================
        CALCULADORA FINANCEIRA
     ========================================== */
 
     let mode = 'discount';
     let finalValue = null;
 
-
-    function parseBR(value) {
-
-        const text = value
-            .trim()
-            .replace(/^R\$\s*/, '');
-
-        if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(text)) {
-            return NaN;
-        }
-
-        return Number(
-            text
-                .replace(/\./g, '')
-                .replace(',', '.')
-        );
-
-    }
-
-
     function calculateFinance() {
 
-        const amount = parseBR(
-            $('amount').value || '0'
-        );
-
-        const rate = parseBR(
-            $('rate').value
-        );
+        const amount = parseBR($('amount').value || '0');
+        const rate = parseBR($('rate').value);
 
         const cents = Math.round(amount * 100);
         const rateUnits = Math.round(rate * 100);
@@ -74,76 +70,53 @@ export function initCalculators(root = document) {
             rate >= 0 &&
             (mode !== 'discount' || rate <= 100);
 
-        $('finance-error').textContent = valid
-            ? ''
-            : 'Informe valores válidos. O desconto deve estar entre 0 e 100%.';
-
         $('difference-label').textContent =
             mode === 'discount'
                 ? 'Valor descontado'
                 : 'Valor acrescentado';
+
+        $('finance-error').textContent = valid
+            ? ''
+            : 'Informe valores válidos. O desconto deve estar entre 0 e 100%.';
 
         finalValue = null;
 
         if (!valid) {
 
             for (const id of ['base', 'difference', 'total']) {
-
                 $(id).textContent = '—';
-
             }
 
-        } else {
-
-            const difference = Math.round(
-                product / 10000
-            );
-
-            const totalCents =
-                cents +
-                (mode === 'discount'
-                    ? -difference
-                    : difference);
-
-            if (!Number.isSafeInteger(totalCents)) {
-
-                $('finance-error').textContent =
-                    'Valor acima do limite suportado.';
-
-                for (const id of ['base', 'difference', 'total']) {
-                    $(id).textContent = '—';
-                }
-
-                $('copy-total').disabled = true;
-
-                return;
-
-            }
-
-            finalValue = totalCents / 100;
-
-            $('base').textContent = money(
-                cents / 100
-            );
-
-            $('difference').textContent = money(
-                difference / 100
-            );
-
-            $('total').textContent = money(
-                finalValue
-            );
-
+            $('copy-total').disabled = true;
+            return;
         }
 
-        $('copy-total').disabled = !valid;
+        const difference = Math.round(product / 10000);
 
+        const totalCents = cents +
+            (mode === 'discount' ? -difference : difference);
+
+        if (!Number.isSafeInteger(totalCents)) {
+
+            $('finance-error').textContent =
+                'Valor acima do limite suportado.';
+
+            for (const id of ['base', 'difference', 'total']) {
+                $(id).textContent = '—';
+            }
+
+            $('copy-total').disabled = true;
+            return;
+        }
+
+        finalValue = totalCents / 100;
+
+        $('base').textContent = money(cents / 100);
+        $('difference').textContent = money(difference / 100);
+        $('total').textContent = money(finalValue);
+
+        $('copy-total').disabled = false;
     }
-
-
-    /* ==========================================
-       MODOS DE CÁLCULO
-    ========================================== */
 
     function setMode(next) {
 
@@ -160,38 +133,17 @@ export function initCalculators(root = document) {
         );
 
         if (mode === 'increase') {
-
             $('rate').value = '20';
-
         }
 
         calculateFinance();
-
     }
 
-
-    $('discount').onclick = () => {
-
-        setMode('discount');
-
-    };
-
-
-    $('increase').onclick = () => {
-
-        setMode('increase');
-
-    };
-
+    $('discount').onclick = () => setMode('discount');
+    $('increase').onclick = () => setMode('increase');
 
     $('amount').oninput = calculateFinance;
-
     $('rate').oninput = calculateFinance;
-
-
-    /* ==========================================
-       PERCENTUAIS PREDEFINIDOS
-    ========================================== */
 
     $('presets').onclick = event => {
 
@@ -202,24 +154,15 @@ export function initCalculators(root = document) {
         if (!button) return;
 
         $('rate').value = button.dataset.rate;
-
         calculateFinance();
-
     };
-
-
-    /* ==========================================
-       LIMPAR CALCULADORA FINANCEIRA
-    ========================================== */
 
     $('clear-finance').onclick = () => {
 
         $('amount').value = '';
-
         $('rate').value = '20';
 
         calculateFinance();
-
     };
 
 
@@ -231,103 +174,119 @@ export function initCalculators(root = document) {
 
         const previous = button.textContent;
 
-        button.disabled = true;
-
         try {
 
             await navigator.clipboard.writeText(value);
 
             button.textContent = 'Copiado!';
 
-            await new Promise(resolve => {
-                setTimeout(resolve, 1000);
-            });
+            setTimeout(() => {
+                button.textContent = previous;
+            }, 1000);
 
         } catch {
 
             alert(
                 'Não foi possível copiar. Selecione o resultado manualmente.'
             );
-
-        } finally {
-
-            button.textContent = previous;
-
-            button.disabled =
-                button.id === 'copy-total'
-                    ? finalValue === null
-                    : lastAnswer === null;
-
         }
-
     }
-
 
     $('copy-total').onclick = () => {
 
         if (finalValue !== null) {
-
-            copy(
-                money(finalValue),
-                $('copy-total')
-            );
-
+            copy(money(finalValue), $('copy-total'));
         }
-
     };
 
 
     /* ==========================================
-       CALCULADORA CONVENCIONAL
-       PARSER MATEMÁTICO SEM EVAL()
+       INTERPRETADOR MATEMÁTICO BRASILEIRO
+       
+       Exemplos:
+       4.390       -> 4390
+       31,90       -> 31.90
+       4.390,50    -> 4390.50
+       200*10%     -> 20
+       sqrt(81)    -> 9
+       
+       Não utiliza eval()
     ========================================== */
 
     function evaluate(expression) {
 
-        const source = expression
+        const source = String(expression)
             .replace(/\s/g, '')
-            .replace(/,/g, '.')
             .replace(/×/g, '*')
             .replace(/÷/g, '/')
             .replace(/−/g, '-');
 
-        if (source.length > 500) {
-
-            throw new Error(
-                'Expressão muito longa'
-            );
-
+        if (!source) {
+            throw new Error('Digite uma expressão.');
         }
 
-        const tokens = source.match(
-            /sqrt|(?:\d+(?:\.\d*)?|\.\d+)|[+*/^%()-]/g
-        ) || [];
+        if (source.length > 500) {
+            throw new Error('Expressão muito longa.');
+        }
+
+        /*
+         * Um número pode ser:
+         *
+         * 1234
+         * 1.234
+         * 1.234.567
+         * 1234,56
+         * 1.234,56
+         * ,5
+         *
+         * O ponto só é aceito como separador
+         * de milhares, nunca como decimal.
+         */
+
+        const numberPattern =
+            /(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?|,\d+)/;
+
+        const tokenPattern = new RegExp(
+            'sqrt|' +
+            numberPattern.source +
+            '|[+*/^%()-]',
+            'g'
+        );
+
+        const tokens = source.match(tokenPattern) || [];
 
         if (tokens.join('') !== source) {
-
-            throw new Error(
-                'Expressão inválida'
-            );
-
+            throw new Error('Expressão inválida.');
         }
 
         let i = 0;
 
-
         function take(token) {
 
             if (tokens[i] === token) {
-
                 i++;
-
                 return true;
-
             }
 
             return false;
-
         }
 
+        function readNumber(token) {
+
+            if (!token) {
+                throw new Error('Número esperado.');
+            }
+
+            const number = Number(
+                token.replace(/\./g, '').replace(',', '.')
+            );
+
+            if (!Number.isFinite(number)) {
+                throw new Error('Número inválido.');
+            }
+
+            return number;
+        }
 
         function atom() {
 
@@ -335,42 +294,46 @@ export function initCalculators(root = document) {
 
             if (take('sqrt')) {
 
-                if (!take('(')) throw Error();
+                if (!take('(')) {
+                    throw new Error('Use sqrt(...).');
+                }
 
                 n = Math.sqrt(sum());
 
-                if (!take(')')) throw Error();
+                if (!take(')')) {
+                    throw new Error('Parêntese não fechado.');
+                }
 
             } else if (take('(')) {
 
                 n = sum();
 
-                if (!take(')')) throw Error();
+                if (!take(')')) {
+                    throw new Error('Parêntese não fechado.');
+                }
 
             } else {
 
-                const t = tokens[i++];
+                const token = tokens[i];
 
-                if (!t || !/^(?:\d|\.)/.test(t)) {
-
-                    throw Error();
-
+                if (
+                    !token ||
+                    !/^(?:\d|,)/.test(token)
+                ) {
+                    throw new Error('Número esperado.');
                 }
 
-                n = Number(t);
+                i++;
 
+                n = readNumber(token);
             }
 
             while (take('%')) {
-
                 n /= 100;
-
             }
 
             return n;
-
         }
-
 
         function power() {
 
@@ -379,20 +342,15 @@ export function initCalculators(root = document) {
             return take('^')
                 ? n ** unary()
                 : n;
-
         }
-
 
         function unary() {
 
             if (take('-')) return -unary();
-
             if (take('+')) return unary();
 
             return power();
-
         }
-
 
         function term() {
 
@@ -401,23 +359,14 @@ export function initCalculators(root = document) {
             while (true) {
 
                 if (take('*')) {
-
                     n *= unary();
-
                 } else if (take('/')) {
-
                     n /= unary();
-
                 } else {
-
                     return n;
-
                 }
-
             }
-
         }
-
 
         function sum() {
 
@@ -426,23 +375,14 @@ export function initCalculators(root = document) {
             while (true) {
 
                 if (take('+')) {
-
                     n += term();
-
                 } else if (take('-')) {
-
                     n -= term();
-
                 } else {
-
                     return n;
-
                 }
-
             }
-
         }
-
 
         const result = sum();
 
@@ -450,22 +390,25 @@ export function initCalculators(root = document) {
             i !== tokens.length ||
             !Number.isFinite(result)
         ) {
-
-            throw Error('Resultado inválido');
-
+            throw new Error('Resultado inválido.');
         }
 
         return result;
-
     }
 
 
     /* ==========================================
-       PROCESSAMENTO DOS RESULTADOS
+       RESULTADO CONVENCIONAL
     ========================================== */
 
     let lastAnswer = null;
 
+    function formatResult(value) {
+
+        return value.toLocaleString('pt-BR', {
+            maximumSignificantDigits: 15
+        });
+    }
 
     function calculate() {
 
@@ -476,22 +419,16 @@ export function initCalculators(root = document) {
             );
 
             $('answer').textContent =
-                lastAnswer.toLocaleString('pt-BR', {
-                    maximumSignificantDigits: 15
-                });
+                formatResult(lastAnswer);
 
         } catch {
 
             lastAnswer = null;
-
-            $('answer').textContent =
-                'Conta inválida';
-
+            $('answer').textContent = 'Conta inválida';
         }
 
         $('copy-answer').disabled =
             lastAnswer === null;
-
     }
 
 
@@ -508,29 +445,22 @@ export function initCalculators(root = document) {
         if (!button) return;
 
         const key = button.dataset.key;
-
         const field = $('expression');
 
         if (key === '=') {
-
             calculate();
-
             return;
-
         }
 
         if (key === 'AC') {
 
             field.value = '';
-
             $('answer').textContent = '0';
 
             lastAnswer = null;
-
             $('copy-answer').disabled = true;
 
             return;
-
         }
 
         if (key === 'DEL') {
@@ -540,15 +470,12 @@ export function initCalculators(root = document) {
         } else {
 
             field.value += key;
-
         }
 
         lastAnswer = null;
 
         $('answer').textContent = '—';
-
         $('copy-answer').disabled = true;
-
     };
 
 
@@ -561,27 +488,21 @@ export function initCalculators(root = document) {
         lastAnswer = null;
 
         $('answer').textContent = '—';
-
         $('copy-answer').disabled = true;
-
     };
-
 
     $('expression').onkeydown = event => {
 
         if (event.key === 'Enter') {
 
             event.preventDefault();
-
             calculate();
-
         }
-
     };
 
 
     /* ==========================================
-       COPIAR RESULTADO CONVENCIONAL
+       COPIAR RESULTADO
     ========================================== */
 
     $('copy-answer').onclick = () => {
@@ -592,14 +513,12 @@ export function initCalculators(root = document) {
                 $('answer').textContent,
                 $('copy-answer')
             );
-
         }
-
     };
 
 
     /* ==========================================
-       INICIALIZAÇÃO DO COMPONENTE
+       INICIALIZAÇÃO
     ========================================== */
 
     calculateFinance();
@@ -607,5 +526,4 @@ export function initCalculators(root = document) {
     $('copy-answer').disabled = true;
 
     initialized.add(container);
-
 }
